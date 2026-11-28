@@ -37,6 +37,7 @@ CLIENT_NAME = "kaiten-cli"
 CLIENT_USER_AGENT = f"{CLIENT_NAME}/{__version__}"
 CLIENT_IDENTITY_HEADERS = {
     "User-Agent": CLIENT_USER_AGENT,
+    "X-Kaiten-Client": CLIENT_NAME,
     "X-Kaiten-Client-Type": CLIENT_TYPE,
     "X-Kaiten-Client-Name": CLIENT_NAME,
     "X-Kaiten-Client-Version": __version__,
@@ -149,6 +150,7 @@ class KaitenClient:
         params: dict[str, Any] | None = None,
         json: dict[str, Any] | None = None,
         files: Any = None,
+        headers: dict[str, str] | None = None,
         timeout: float = DEFAULT_TIMEOUT,
     ) -> Any:
         client = await self._get_client()
@@ -169,6 +171,7 @@ class KaitenClient:
                     params=params,
                     json=json,
                     files=files,
+                    headers=headers,
                     timeout=timeout,
                 )
                 if self.execution_context is not None:
@@ -327,11 +330,18 @@ class KaitenClient:
         params: dict[str, Any] | None = None,
         json: dict[str, Any] | None = None,
         files: Any = None,
+        headers: dict[str, str] | None = None,
         timeout: float = DEFAULT_TIMEOUT,
     ) -> Any:
         try:
             return await self._request(
-                "POST", path, params=params, json=json, files=files, timeout=timeout
+                "POST",
+                path,
+                params=params,
+                json=json,
+                files=files,
+                headers=headers,
+                timeout=timeout,
             )
         finally:
             await self._invalidate_after_remote_mutation()
@@ -358,10 +368,13 @@ class KaitenClient:
         *,
         params: dict[str, Any] | None = None,
         json: dict[str, Any] | None = None,
+        headers: dict[str, str] | None = None,
         timeout: float = DEFAULT_TIMEOUT,
     ) -> Any:
         try:
-            return await self._request("PATCH", path, params=params, json=json, timeout=timeout)
+            return await self._request(
+                "PATCH", path, params=params, json=json, headers=headers, timeout=timeout
+            )
         finally:
             await self._invalidate_after_remote_mutation()
 

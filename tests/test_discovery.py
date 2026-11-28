@@ -77,7 +77,7 @@ def test_describe_tool_includes_usage_notes_and_bulk_alternative():
 
     activity = describe_tool("space-activity.get")
     assert activity["bulk_alternative"] == "space-activity-all.get"
-    assert any("manual offset loops" in note for note in activity["usage_notes"])
+    assert any("full investigation window" in note for note in activity["usage_notes"])
 
     chart = describe_tool("charts.summary.get")
     assert any("card-location-history.batch-get" in note for note in chart["usage_notes"])

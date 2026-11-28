@@ -52,6 +52,7 @@ class OperationSpec:
     query_fields: tuple[str, ...] = ()
     body_fields: tuple[str, ...] = ()
     api_base_path: str | None = None
+    header_fields: tuple[tuple[str, str], ...] = ()
 
 
 @dataclass(slots=True, frozen=True)

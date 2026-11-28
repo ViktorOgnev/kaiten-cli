@@ -4731,9 +4731,195 @@
           }
         }
       }
+    },
+    {
+      "type": "iteration",
+      "name": "Card iteration",
+      "key": "iteration",
+      "description": "Checks whether the card is in an iteration of the rule's space (requires the iterations feature)",
+      "attributes": {
+        "schema": {
+          "columns": [
+            "Field name",
+            "Type",
+            "Constraints",
+            "Required",
+            "Description"
+          ],
+          "data": [
+            {
+              "key": "type",
+              "entries": [
+                "type",
+                "string",
+                "iteration",
+                "yes",
+                ""
+              ]
+            },
+            {
+              "key": "created",
+              "entries": [
+                "created",
+                "string",
+                "",
+                "yes",
+                " Created timestamp .ISO 8601 format"
+              ]
+            },
+            {
+              "key": "operator",
+              "entries": [
+                "operator",
+                "enum",
+                [
+                  "eq"
+                ],
+                "yes",
+                " eq - is"
+              ]
+            },
+            {
+              "key": "data",
+              "entries": [
+                "data",
+                "object",
+                "",
+                "yes",
+                "Data  needed for this type"
+              ]
+            }
+          ],
+          "linkField": "Type",
+          "objectProperties": {
+            "data": {
+              "schema": {
+                "columns": [
+                  "Field name",
+                  "Type",
+                  "Constraints",
+                  "Required",
+                  "Description"
+                ],
+                "data": [
+                  {
+                    "key": "state",
+                    "entries": [
+                      "state",
+                      "enum",
+                      [
+                        "any",
+                        "active",
+                        "planned",
+                        "none"
+                      ],
+                      "yes",
+                      "\"any\" - card is in any iteration,\n \"active\" - in an active iteration,\n \"planned\" - in a planned iteration,\n \"none\" - in no iteration"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
     }
   ],
   "actions": [
+    {
+      "type": "request_ai_agent",
+      "key": "request_ai_agent",
+      "name": "Request an AI agent",
+      "attributes": {
+        "schema": {
+          "columns": [
+            "Field name",
+            "Type",
+            "Constraints",
+            "Required",
+            "Description"
+          ],
+          "data": [
+            {
+              "key": "type",
+              "entries": [
+                "type",
+                "string",
+                "request_ai_agent",
+                "yes",
+                "Requires AI agents to be enabled for the company."
+              ]
+            },
+            {
+              "key": "created",
+              "entries": [
+                "created",
+                "string",
+                "ISO 8601",
+                "yes",
+                "Action creation timestamp."
+              ]
+            },
+            {
+              "key": "data",
+              "entries": [
+                "data",
+                "object",
+                "",
+                "yes",
+                "AI invocation settings."
+              ]
+            }
+          ],
+          "linkField": "Type",
+          "objectProperties": {
+            "data": {
+              "schema": {
+                "columns": [
+                  "Field name",
+                  "Type",
+                  "Constraints",
+                  "Required",
+                  "Description"
+                ],
+                "data": [
+                  {
+                    "key": "aiAgentId",
+                    "entries": [
+                      "aiAgentId",
+                      "string",
+                      "UUID",
+                      "yes",
+                      "Active AI agent in the current company."
+                    ]
+                  },
+                  {
+                    "key": "prompt",
+                    "entries": [
+                      "prompt",
+                      "string",
+                      "Nonempty after trimming",
+                      "yes",
+                      "Instruction for the AI agent."
+                    ]
+                  },
+                  {
+                    "key": "maxTotalTokens",
+                    "entries": [
+                      "maxTotalTokens",
+                      "integer",
+                      "48000–2147483647 by default; the installation may configure a different minimum",
+                      "no",
+                      "The minimum is configured for the installation (48000 by default) and must match the agent reserves. Total input and output LLM token budget for one run, including tools, summarization and delegated agents. Defaults to 1000000, including existing actions without this field. Null is not allowed. Reaching the limit ends the run with a partial result; completed changes remain. Summarization may exceed the limit by the cost of one summary call."
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
     {
       "type": "add_assignee",
       "name": "Make responsible",
@@ -5564,10 +5750,10 @@
                     "key": "spaceId",
                     "entries": [
                       "spaceId",
-                      "integer | null",
+                      "integer",
                       "",
                       "no",
-                      "New card space. null - create on parent card path"
+                      "New card space. Omit this field when creating on the parent card path; null is not accepted"
                     ]
                   },
                   {
@@ -5577,7 +5763,7 @@
                       "integer | null",
                       "",
                       "no",
-                      "New card column.  null - create on parent card path"
+                      "New card column. Used when boardId, columnId and laneId are all set; otherwise the parent card path is used"
                     ]
                   },
                   {
@@ -5587,7 +5773,7 @@
                       "integer | null",
                       "",
                       "no",
-                      "New card board.  null - create on parent card path"
+                      "New card board. Used when boardId, columnId and laneId are all set; otherwise the parent card path is used"
                     ]
                   },
                   {
@@ -5597,7 +5783,7 @@
                       "integer | null",
                       "",
                       "no",
-                      "New card lane.  null - create on parent card path"
+                      "New card lane. Used when boardId, columnId and laneId are all set; otherwise the parent card path is used"
                     ]
                   },
                   {
@@ -5705,6 +5891,16 @@
                     ]
                   },
                   {
+                    "key": "ownerData",
+                    "entries": [
+                      "ownerData",
+                      "object",
+                      "",
+                      "no",
+                      "Set the owner of the created card. Without ownerData, or if the chosen user has no access to the board of the created card when the action runs, the owner is the event author"
+                    ]
+                  },
+                  {
                     "key": "workload",
                     "entries": [
                       "workload",
@@ -5719,8 +5915,8 @@
                     "entries": [
                       "linksData",
                       "object",
-                      "no",
                       "",
+                      "no",
                       "Add external links. Object keys must be uuid"
                     ]
                   },
@@ -5959,7 +6155,7 @@
                               "random_user_from_list"
                             ],
                             "yes",
-                            "updater - add event author as responsible\n select_user - add selected user\n card_owner_related - inherit card responsible\n random_space_user - add random space user as responsible,\n random_user_from_list - add random user from list"
+                            "updater - add event author as responsible\n select_user - add selected user\n card_owner_related - assign the source card creator as responsible; to copy the source card responsible, include \"responsible\" in parentFields and omit responsibleData\n random_space_user - add random space user as responsible,\n random_user_from_list - add random user from list"
                           ]
                         },
                         {
@@ -5980,6 +6176,43 @@
                             "",
                             "for \"select_user\" variant",
                             "User id to add"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "ownerData": {
+                    "schema": {
+                      "columns": [
+                        "Field name",
+                        "Type",
+                        "Constraints",
+                        "Required",
+                        "Description"
+                      ],
+                      "data": [
+                        {
+                          "key": "variant",
+                          "entries": [
+                            "variant",
+                            "enum",
+                            [
+                              "select_user",
+                              "card_owner_related",
+                              "updater"
+                            ],
+                            "yes",
+                            "select_user - set the selected user as owner\n card_owner_related - set the source card owner as owner\n updater - set the event author as owner"
+                          ]
+                        },
+                        {
+                          "key": "userId",
+                          "entries": [
+                            "userId",
+                            "integer",
+                            "",
+                            "for \"select_user\" variant",
+                            "Id of a user who can read cards in the space"
                           ]
                         }
                       ]
@@ -6303,10 +6536,10 @@
                     "key": "spaceId",
                     "entries": [
                       "spaceId",
-                      "integer | null",
+                      "integer",
                       "",
                       "no",
-                      "New card space. null - create on child card path"
+                      "New card space. Omit this field when creating on the child card path; null is not accepted"
                     ]
                   },
                   {
@@ -6316,7 +6549,7 @@
                       "integer | null",
                       "",
                       "no",
-                      "New card column.  null - create on child card path"
+                      "New card column. Used when boardId, columnId and laneId are all set; otherwise the child card path is used"
                     ]
                   },
                   {
@@ -6326,7 +6559,7 @@
                       "integer | null",
                       "",
                       "no",
-                      "New card board.  null - create on child card path"
+                      "New card board. Used when boardId, columnId and laneId are all set; otherwise the child card path is used"
                     ]
                   },
                   {
@@ -6336,7 +6569,7 @@
                       "integer | null",
                       "",
                       "no",
-                      "New card lane.  null - create on child card path"
+                      "New card lane. Used when boardId, columnId and laneId are all set; otherwise the child card path is used"
                     ]
                   },
                   {
@@ -6444,6 +6677,16 @@
                     ]
                   },
                   {
+                    "key": "ownerData",
+                    "entries": [
+                      "ownerData",
+                      "object",
+                      "",
+                      "no",
+                      "Set the owner of the created card. Without ownerData, or if the chosen user has no access to the board of the created card when the action runs, the owner is the event author"
+                    ]
+                  },
+                  {
                     "key": "workload",
                     "entries": [
                       "workload",
@@ -6458,8 +6701,8 @@
                     "entries": [
                       "linksData",
                       "object",
-                      "no",
                       "",
+                      "no",
                       "Add external links. Object keys must be uuid"
                     ]
                   },
@@ -6698,7 +6941,7 @@
                               "random_user_from_list"
                             ],
                             "yes",
-                            "updater - add event author as responsible\n select_user - add selected user\n card_owner_related - inherit card responsible\n random_space_user - add random space user as responsible,\n random_user_from_list - add random user from list"
+                            "updater - add event author as responsible\n select_user - add selected user\n card_owner_related - assign the source card creator as responsible; to copy the source card responsible, include \"responsible\" in parentFields and omit responsibleData\n random_space_user - add random space user as responsible,\n random_user_from_list - add random user from list"
                           ]
                         },
                         {
@@ -6719,6 +6962,43 @@
                             "",
                             "for \"select_user\" variant",
                             "User id to add"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "ownerData": {
+                    "schema": {
+                      "columns": [
+                        "Field name",
+                        "Type",
+                        "Constraints",
+                        "Required",
+                        "Description"
+                      ],
+                      "data": [
+                        {
+                          "key": "variant",
+                          "entries": [
+                            "variant",
+                            "enum",
+                            [
+                              "select_user",
+                              "card_owner_related",
+                              "updater"
+                            ],
+                            "yes",
+                            "select_user - set the selected user as owner\n card_owner_related - set the source card owner as owner\n updater - set the event author as owner"
+                          ]
+                        },
+                        {
+                          "key": "userId",
+                          "entries": [
+                            "userId",
+                            "integer",
+                            "",
+                            "for \"select_user\" variant",
+                            "Id of a user who can read cards in the space"
                           ]
                         }
                       ]
@@ -7194,6 +7474,80 @@
                       "",
                       "yes",
                       "Asap flag"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "change_planned_dates_recalculation_protection",
+      "name": "Enable or disable planned date protection from dependencies",
+      "key": "change_planned_dates_recalculation_protection",
+      "attributes": {
+        "schema": {
+          "columns": [
+            "Field name",
+            "Type",
+            "Constraints",
+            "Required",
+            "Description"
+          ],
+          "data": [
+            {
+              "key": "type",
+              "entries": [
+                "type",
+                "string",
+                "change_planned_dates_recalculation_protection",
+                "yes",
+                "Protects the card on which the automation runs from date shifts caused by Timeline dependencies. For example, keep agreed dates after work starts, even if a predecessor is postponed. Available for event, date and button automations."
+              ]
+            },
+            {
+              "key": "created",
+              "entries": [
+                "created",
+                "string",
+                "",
+                "yes",
+                "Created timestamp. ISO 8601 format."
+              ]
+            },
+            {
+              "key": "data",
+              "entries": [
+                "data",
+                "object",
+                "",
+                "yes",
+                "Requires the Resource Planning feature, user access to the module and automation management permissions. Skipped if the feature is disabled at execution time."
+              ]
+            }
+          ],
+          "linkField": "Type",
+          "objectProperties": {
+            "data": {
+              "schema": {
+                "columns": [
+                  "Field name",
+                  "Type",
+                  "Constraints",
+                  "Required",
+                  "Description"
+                ],
+                "data": [
+                  {
+                    "key": "ignore_planned_dates_recalculation",
+                    "entries": [
+                      "ignore_planned_dates_recalculation",
+                      "boolean",
+                      "true or false",
+                      "yes",
+                      "true protects planned_start and planned_end from automatic and manual recalculation by Timeline dependencies; false removes this protection. Changing the flag does not recalculate dates. Direct date edits remain allowed. Completed cards remain protected from automatic relation recalculation."
                     ]
                   }
                 ]
@@ -8574,6 +8928,1011 @@
           }
         }
       }
+    },
+    {
+      "type": "create_card",
+      "name": "Create card",
+      "key": "create_card",
+      "attributes": {
+        "schema": {
+          "columns": [
+            "Field name",
+            "Type",
+            "Constraints",
+            "Required",
+            "Description"
+          ],
+          "data": [
+            {
+              "key": "type",
+              "entries": [
+                "type",
+                "string",
+                "create_card",
+                "yes",
+                ""
+              ]
+            },
+            {
+              "key": "created",
+              "entries": [
+                "created",
+                "string",
+                "",
+                "yes",
+                " Created timestamp .ISO 8601 format"
+              ]
+            },
+            {
+              "key": "data",
+              "entries": [
+                "data",
+                "object",
+                "",
+                "yes",
+                "Creates a card without an automatic parent-child relationship. The Relationships feature is not required. Explicit links and field copying are supported."
+              ]
+            }
+          ],
+          "linkField": "Type",
+          "objectProperties": {
+            "data": {
+              "schema": {
+                "columns": [
+                  "Field name",
+                  "Type",
+                  "Constraints",
+                  "Required",
+                  "Description"
+                ],
+                "data": [
+                  {
+                    "key": "title",
+                    "entries": [
+                      "title",
+                      "string",
+                      "",
+                      "yes",
+                      "Card title"
+                    ]
+                  },
+                  {
+                    "key": "spaceId",
+                    "entries": [
+                      "spaceId",
+                      "integer",
+                      "",
+                      "no",
+                      "New card space. Omit this field when creating on the source card path; null is not accepted"
+                    ]
+                  },
+                  {
+                    "key": "columnId",
+                    "entries": [
+                      "columnId",
+                      "integer | null",
+                      "",
+                      "no",
+                      "New card column. Used when boardId, columnId and laneId are all set; otherwise the source card path is used"
+                    ]
+                  },
+                  {
+                    "key": "boardId",
+                    "entries": [
+                      "boardId",
+                      "integer | null",
+                      "",
+                      "no",
+                      "New card board. Used when boardId, columnId and laneId are all set; otherwise the source card path is used"
+                    ]
+                  },
+                  {
+                    "key": "laneId",
+                    "entries": [
+                      "laneId",
+                      "integer | null",
+                      "",
+                      "no",
+                      "New card lane. Used when boardId, columnId and laneId are all set; otherwise the source card path is used"
+                    ]
+                  },
+                  {
+                    "key": "parentFields",
+                    "entries": [
+                      "parentFields",
+                      "array of enums",
+                      [
+                        "members",
+                        "external_links",
+                        "due_date",
+                        "type",
+                        "size",
+                        "description",
+                        "tags",
+                        "files",
+                        "responsible",
+                        "timeline",
+                        "estimate_workload",
+                        "properties",
+                        "customProperty_{custom_property_id}"
+                      ],
+                      "no",
+                      "Copy fields from the source card (the API name remains parentFields). Inherit card fields. Variants:\n members - card members,\n external_links - card external links,\n due_date - card due date,\n type - card type,\n size - card size,\n description - card description,\n tags - card tags,\n files - card files\n responsible - card responsible,\n timeline - card timeline\n estimate_workload - card workload\n properties - inherit all card custom properties,\n  customProperty_{custom_property_id} - custom property . Example: customProperty_97\""
+                    ]
+                  },
+                  {
+                    "key": "typeId",
+                    "entries": [
+                      "typeId",
+                      "integer",
+                      "",
+                      "no",
+                      "Add type"
+                    ]
+                  },
+                  {
+                    "key": "size",
+                    "entries": [
+                      "size",
+                      "string",
+                      "",
+                      "no",
+                      "Add size"
+                    ]
+                  },
+                  {
+                    "key": "dueDate",
+                    "entries": [
+                      "dueDate",
+                      "object",
+                      "",
+                      "no",
+                      "Add due date"
+                    ]
+                  },
+                  {
+                    "key": "timezone",
+                    "entries": [
+                      "timezone",
+                      "string",
+                      "",
+                      "no",
+                      "Timezone. Work with \"due_date\" Example: \"America/Boa_Vista\""
+                    ]
+                  },
+                  {
+                    "key": "tagNames",
+                    "entries": [
+                      "tagNames",
+                      "array of strings",
+                      "",
+                      "no",
+                      "Add tags"
+                    ]
+                  },
+                  {
+                    "key": "membersData",
+                    "entries": [
+                      "membersData",
+                      "object",
+                      "",
+                      "no",
+                      "Add members"
+                    ]
+                  },
+                  {
+                    "key": "description",
+                    "entries": [
+                      "description",
+                      "string",
+                      "maxLength\": 32768",
+                      "no",
+                      "Add card description"
+                    ]
+                  },
+                  {
+                    "key": "responsibleData",
+                    "entries": [
+                      "responsibleData",
+                      "object",
+                      "",
+                      "no",
+                      "Add card responsible"
+                    ]
+                  },
+                  {
+                    "key": "ownerData",
+                    "entries": [
+                      "ownerData",
+                      "object",
+                      "",
+                      "no",
+                      "Set the owner of the created card. Without ownerData, or if the chosen user has no access to the board of the created card when the action runs, the owner is the event author"
+                    ]
+                  },
+                  {
+                    "key": "workload",
+                    "entries": [
+                      "workload",
+                      "number | null",
+                      "",
+                      "no",
+                      "Set workload"
+                    ]
+                  },
+                  {
+                    "key": "linksData",
+                    "entries": [
+                      "linksData",
+                      "object",
+                      "",
+                      "no",
+                      "Add external links. Object keys must be uuid"
+                    ]
+                  },
+                  {
+                    "key": "customProperties",
+                    "entries": [
+                      "customProperties",
+                      "object",
+                      "",
+                      "no",
+                      "Add custom properties. Can contains several custom properties data"
+                    ]
+                  }
+                ],
+                "linkField": "Type",
+                "objectProperties": {
+                  "dueDate": {
+                    "schema": {
+                      "columns": [
+                        "Field name",
+                        "Type",
+                        "Constraints",
+                        "Required",
+                        "Description"
+                      ],
+                      "data": [
+                        {
+                          "key": "apply_date_mode",
+                          "entries": [
+                            "apply_date_mode",
+                            "enum",
+                            [
+                              1,
+                              2
+                            ],
+                            "yes",
+                            "1 - relative time, 2 -exact time"
+                          ]
+                        },
+                        {
+                          "key": "relative_days_offset",
+                          "entries": [
+                            "relative_days_offset",
+                            "number",
+                            "",
+                            "for relative mode",
+                            "Offset days after event"
+                          ]
+                        },
+                        {
+                          "key": "relative_hours_offset",
+                          "entries": [
+                            "relative_hours_offset",
+                            "number",
+                            "",
+                            "for relative mode",
+                            "Offset hours after event"
+                          ]
+                        },
+                        {
+                          "key": "relative_minutes_offset",
+                          "entries": [
+                            "relative_minutes_offset",
+                            "number",
+                            "",
+                            "for relative mode",
+                            "Offset minutes after event"
+                          ]
+                        },
+                        {
+                          "key": "offset_unit",
+                          "entries": [
+                            "offset_unit",
+                            [
+                              "days",
+                              "hours",
+                              "minutes"
+                            ],
+                            "",
+                            "for relative mode",
+                            "Relative offset unit"
+                          ]
+                        },
+                        {
+                          "key": "asap",
+                          "entries": [
+                            "asap",
+                            "boolean",
+                            "",
+                            "no",
+                            "Asap flag"
+                          ]
+                        },
+                        {
+                          "key": "due_date_remind_at",
+                          "entries": [
+                            "due_date_remind_at",
+                            "string",
+                            "",
+                            "no",
+                            "For exact time. Reminder date. ISO 8601 format"
+                          ]
+                        },
+                        {
+                          "key": "due_date_time_present",
+                          "entries": [
+                            "due_date_time_present",
+                            "boolean",
+                            "",
+                            "no",
+                            "For both modes. Set true if need to set time"
+                          ]
+                        },
+                        {
+                          "key": "due_date",
+                          "entries": [
+                            "due_date",
+                            "string",
+                            "",
+                            "for exact time.",
+                            "Due date. ISO 8601 format"
+                          ]
+                        },
+                        {
+                          "key": "expires_later",
+                          "entries": [
+                            "expires_later",
+                            "boolean",
+                            "",
+                            "for exact time.",
+                            "Expires later flag"
+                          ]
+                        },
+                        {
+                          "key": "hours",
+                          "entries": [
+                            "hours",
+                            "integer",
+                            "",
+                            "no",
+                            "Work only with due_date_time_present set to true"
+                          ]
+                        },
+                        {
+                          "key": "minutes",
+                          "entries": [
+                            "minutes",
+                            "integer",
+                            "",
+                            "no",
+                            "Work only with due_date_time_present set to true"
+                          ]
+                        },
+                        {
+                          "key": "reminder_value",
+                          "entries": [
+                            "reminder_value",
+                            "integer",
+                            "",
+                            "no",
+                            "Relative reminder value. \n Work only with \"reminder_unit\""
+                          ]
+                        },
+                        {
+                          "key": "reminder_unit",
+                          "entries": [
+                            "reminder_unit",
+                            "enum",
+                            [
+                              "days, hours",
+                              "minutes"
+                            ],
+                            "no",
+                            "Relative reminder offset units. \n Work only with \"reminder_value\""
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "membersData": {
+                    "schema": {
+                      "columns": [
+                        "Field name",
+                        "Type",
+                        "Constraints",
+                        "Required",
+                        "Description"
+                      ],
+                      "data": [
+                        {
+                          "key": "variant",
+                          "entries": [
+                            "variant",
+                            "enum",
+                            [
+                              "updater",
+                              "select_user"
+                            ],
+                            "yes",
+                            "updater - add event author as member\n select_user - add selected users"
+                          ]
+                        },
+                        {
+                          "key": "userIds",
+                          "entries": [
+                            "userIds",
+                            "array of integers",
+                            "",
+                            "for \"select_user\" variant",
+                            "User ids to add"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "responsibleData": {
+                    "schema": {
+                      "columns": [
+                        "Field name",
+                        "Type",
+                        "Constraints",
+                        "Required",
+                        "Description"
+                      ],
+                      "data": [
+                        {
+                          "key": "variant",
+                          "entries": [
+                            "variant",
+                            "enum",
+                            [
+                              "updater",
+                              "select_user",
+                              "card_owner_related",
+                              "random_space_user",
+                              "random_user_from_list"
+                            ],
+                            "yes",
+                            "updater - add event author as responsible\n select_user - add selected user\n card_owner_related - assign the source card creator as responsible; to copy the source card responsible, include \"responsible\" in parentFields and omit responsibleData\n random_space_user - add random space user as responsible,\n random_user_from_list - add random user from list"
+                          ]
+                        },
+                        {
+                          "key": "userIds",
+                          "entries": [
+                            "userIds",
+                            "array of integers",
+                            "",
+                            "for \"random_user_from_list\" variant",
+                            "User id to choose from "
+                          ]
+                        },
+                        {
+                          "key": "userId",
+                          "entries": [
+                            "userId",
+                            "integer",
+                            "",
+                            "for \"select_user\" variant",
+                            "User id to add"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "ownerData": {
+                    "schema": {
+                      "columns": [
+                        "Field name",
+                        "Type",
+                        "Constraints",
+                        "Required",
+                        "Description"
+                      ],
+                      "data": [
+                        {
+                          "key": "variant",
+                          "entries": [
+                            "variant",
+                            "enum",
+                            [
+                              "select_user",
+                              "card_owner_related",
+                              "updater"
+                            ],
+                            "yes",
+                            "select_user - set the selected user as owner\n card_owner_related - set the source card owner as owner\n updater - set the event author as owner"
+                          ]
+                        },
+                        {
+                          "key": "userId",
+                          "entries": [
+                            "userId",
+                            "integer",
+                            "",
+                            "for \"select_user\" variant",
+                            "Id of a user who can read cards in the space"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "linksData": {
+                    "schema": {
+                      "columns": [
+                        "Field name",
+                        "Type",
+                        "Constraints",
+                        "Required",
+                        "Description"
+                      ],
+                      "data": [
+                        {
+                          "key": "{uuid}",
+                          "entries": [
+                            "{uuid}",
+                            "object",
+                            "",
+                            "yes",
+                            "Link data"
+                          ]
+                        }
+                      ],
+                      "linkField": "Type",
+                      "objectProperties": {
+                        "{uuid}": {
+                          "schema": {
+                            "columns": [
+                              "Field name",
+                              "Type",
+                              "Constraints",
+                              "Required",
+                              "Description"
+                            ],
+                            "data": [
+                              {
+                                "key": "url",
+                                "entries": [
+                                  "url",
+                                  "string",
+                                  "url format",
+                                  "yes",
+                                  "Link url"
+                                ]
+                              },
+                              {
+                                "key": "uid",
+                                "entries": [
+                                  "uid",
+                                  "string",
+                                  "",
+                                  "yes",
+                                  "Link uid"
+                                ]
+                              },
+                              {
+                                "key": "description",
+                                "entries": [
+                                  "description",
+                                  "string",
+                                  "maxLength: 512",
+                                  "yes",
+                                  "Link description"
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "customProperties": {
+                    "schema": {
+                      "columns": [
+                        "Field name",
+                        "Type",
+                        "Constraints",
+                        "Required",
+                        "Description"
+                      ],
+                      "data": [
+                        {
+                          "key": "{custom_property_id}",
+                          "entries": [
+                            "{custom_property_id}",
+                            "object",
+                            "",
+                            "yes",
+                            "\"Custom property data. Format customProperty_{custom_property_id}.\nExample: customProperty_97"
+                          ]
+                        }
+                      ],
+                      "linkField": "Type",
+                      "objectProperties": {
+                        "{custom_property_id}": {
+                          "schema": {
+                            "columns": [
+                              "Field name",
+                              "Type",
+                              "Constraints",
+                              "Required",
+                              "Description"
+                            ],
+                            "data": [
+                              {
+                                "key": "id",
+                                "entries": [
+                                  "id",
+                                  "integer",
+                                  "",
+                                  "yes",
+                                  "Property id"
+                                ]
+                              },
+                              {
+                                "key": "value",
+                                "entries": [
+                                  "value",
+                                  "string | object | array",
+                                  "",
+                                  "yes",
+                                  "Property value, for date type - object,\n users type - array of user uid,\n select type - array of select options,\n rest - string"
+                                ]
+                              }
+                            ],
+                            "linkField": "Type",
+                            "objectProperties": {
+                              "value": {
+                                "schema": {
+                                  "columns": [
+                                    "Field name",
+                                    "Type",
+                                    "Constraints",
+                                    "Required",
+                                    "Description"
+                                  ],
+                                  "data": [
+                                    {
+                                      "key": "apply_date_mode",
+                                      "entries": [
+                                        "apply_date_mode",
+                                        "enum",
+                                        [
+                                          1,
+                                          2
+                                        ],
+                                        "yes",
+                                        "1 - relative time, 2 -exact time"
+                                      ]
+                                    },
+                                    {
+                                      "key": "relative_days_offset",
+                                      "entries": [
+                                        "relative_days_offset",
+                                        "number",
+                                        "",
+                                        "for relative mode",
+                                        "Offset days after event"
+                                      ]
+                                    },
+                                    {
+                                      "key": "relative_hours_offset",
+                                      "entries": [
+                                        "relative_hours_offset",
+                                        "number",
+                                        "",
+                                        "for relative mode",
+                                        "Offset hours after event"
+                                      ]
+                                    },
+                                    {
+                                      "key": "relative_minutes_offset",
+                                      "entries": [
+                                        "relative_minutes_offset",
+                                        "number",
+                                        "",
+                                        "for relative mode",
+                                        "Offset minutes after event"
+                                      ]
+                                    },
+                                    {
+                                      "key": "offset_unit",
+                                      "entries": [
+                                        "offset_unit",
+                                        [
+                                          "days",
+                                          "hours",
+                                          "minutes"
+                                        ],
+                                        "",
+                                        "for relative mode",
+                                        "Relative offset unit"
+                                      ]
+                                    },
+                                    {
+                                      "key": "time",
+                                      "entries": [
+                                        "time",
+                                        "string",
+                                        "",
+                                        "no",
+                                        "Set if need to set time. Example: \"20:00:00\""
+                                      ]
+                                    },
+                                    {
+                                      "key": "timezone",
+                                      "entries": [
+                                        "timezone",
+                                        "string",
+                                        "",
+                                        "yes",
+                                        "Timezone. Example: \"America/Boa_Vista\""
+                                      ]
+                                    },
+                                    {
+                                      "key": "tzOffset",
+                                      "entries": [
+                                        "tzOffset",
+                                        "integer",
+                                        "",
+                                        "yes",
+                                        "Offset timezone from UTC in minutes"
+                                      ]
+                                    },
+                                    {
+                                      "key": "date",
+                                      "entries": [
+                                        "date",
+                                        "string",
+                                        "",
+                                        "for exact time.",
+                                        " Example: \"2023-09-13\""
+                                      ]
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "add_to_active_iteration",
+      "name": "Add card to an active iteration",
+      "key": "add_to_active_iteration",
+      "attributes": {
+        "schema": {
+          "columns": [
+            "Field name",
+            "Type",
+            "Constraints",
+            "Required",
+            "Description"
+          ],
+          "data": [
+            {
+              "key": "type",
+              "entries": [
+                "type",
+                "string",
+                "add_to_active_iteration",
+                "yes",
+                "Requires the iterations feature. Iteration actions run asynchronously after the other actions of the rule"
+              ]
+            },
+            {
+              "key": "created",
+              "entries": [
+                "created",
+                "string",
+                "",
+                "yes",
+                " Created timestamp .ISO 8601 format"
+              ]
+            },
+            {
+              "key": "data",
+              "entries": [
+                "data",
+                "object",
+                "",
+                "yes",
+                "Data needed for this type"
+              ]
+            }
+          ],
+          "linkField": "Type",
+          "objectProperties": {
+            "data": {
+              "schema": {
+                "columns": [
+                  "Field name",
+                  "Type",
+                  "Constraints",
+                  "Required",
+                  "Description"
+                ],
+                "data": [
+                  {
+                    "key": "iteration_id",
+                    "entries": [
+                      "iteration_id",
+                      "string | null",
+                      "uuid",
+                      "if the space has more than one active iteration",
+                      "Iteration uuid. Must be an active iteration of the same space. If the space has more than one active iteration and iteration_id is not set, the action fails at runtime (logged in the automation log)"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "add_to_planned_iteration",
+      "name": "Add card to the nearest planned iteration",
+      "key": "add_to_planned_iteration",
+      "attributes": {
+        "schema": {
+          "columns": [
+            "Field name",
+            "Type",
+            "Constraints",
+            "Required",
+            "Description"
+          ],
+          "data": [
+            {
+              "key": "type",
+              "entries": [
+                "type",
+                "string",
+                "add_to_planned_iteration",
+                "yes",
+                "Requires the iterations feature. Adds the card to the nearest planned iteration by list order. Iteration actions run asynchronously after the other actions of the rule"
+              ]
+            },
+            {
+              "key": "created",
+              "entries": [
+                "created",
+                "string",
+                "",
+                "yes",
+                " Created timestamp .ISO 8601 format"
+              ]
+            },
+            {
+              "key": "data",
+              "entries": [
+                "data",
+                "object",
+                "",
+                "yes",
+                "Empty object"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "remove_from_iteration",
+      "name": "Remove card from iteration",
+      "key": "remove_from_iteration",
+      "attributes": {
+        "schema": {
+          "columns": [
+            "Field name",
+            "Type",
+            "Constraints",
+            "Required",
+            "Description"
+          ],
+          "data": [
+            {
+              "key": "type",
+              "entries": [
+                "type",
+                "string",
+                "remove_from_iteration",
+                "yes",
+                "Requires the iterations feature. Removes the card from the iteration it was manually added to. Iteration actions run asynchronously after the other actions of the rule"
+              ]
+            },
+            {
+              "key": "created",
+              "entries": [
+                "created",
+                "string",
+                "",
+                "yes",
+                " Created timestamp .ISO 8601 format"
+              ]
+            },
+            {
+              "key": "data",
+              "entries": [
+                "data",
+                "object",
+                "",
+                "yes",
+                "Empty object"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "move_to_next_iteration",
+      "name": "Move card to the next iteration",
+      "key": "move_to_next_iteration",
+      "attributes": {
+        "schema": {
+          "columns": [
+            "Field name",
+            "Type",
+            "Constraints",
+            "Required",
+            "Description"
+          ],
+          "data": [
+            {
+              "key": "type",
+              "entries": [
+                "type",
+                "string",
+                "move_to_next_iteration",
+                "yes",
+                "Requires the iterations feature. Moves the card to the next planned iteration after its current manually added iteration by list order. Iteration actions run asynchronously after the other actions of the rule"
+              ]
+            },
+            {
+              "key": "created",
+              "entries": [
+                "created",
+                "string",
+                "",
+                "yes",
+                " Created timestamp .ISO 8601 format"
+              ]
+            },
+            {
+              "key": "data",
+              "entries": [
+                "data",
+                "object",
+                "",
+                "yes",
+                "Empty object"
+              ]
+            }
+          ]
+        }
+      }
     }
   ],
   "triggers": [
@@ -8637,9 +9996,11 @@
         "block_status",
         "relations",
         "service",
-        "size"
+        "size",
+        "iteration"
       ],
       "actions": [
+        "request_ai_agent",
         "add_assignee",
         "remove_assignee",
         "move_to_path",
@@ -8653,6 +10014,7 @@
         "connect_parent_card",
         "remove_card_users",
         "change_asap",
+        "change_planned_dates_recalculation_protection",
         "add_user_groups",
         "add_size",
         "add_due_date",
@@ -8666,7 +10028,12 @@
         "change_custom_property_value",
         "property_add_to_child_card",
         "change_type",
-        "change_service"
+        "change_service",
+        "create_card",
+        "add_to_active_iteration",
+        "add_to_planned_iteration",
+        "remove_from_iteration",
+        "move_to_next_iteration"
       ],
       "automationType": "on_action"
     },
@@ -8731,9 +10098,11 @@
         "block_status",
         "relations",
         "service",
-        "size"
+        "size",
+        "iteration"
       ],
       "actions": [
+        "request_ai_agent",
         "add_assignee",
         "remove_assignee",
         "move_to_path",
@@ -8747,6 +10116,7 @@
         "connect_parent_card",
         "remove_card_users",
         "change_asap",
+        "change_planned_dates_recalculation_protection",
         "add_user_groups",
         "add_size",
         "add_due_date",
@@ -8760,7 +10130,12 @@
         "change_custom_property_value",
         "property_add_to_child_card",
         "change_type",
-        "change_service"
+        "change_service",
+        "create_card",
+        "add_to_active_iteration",
+        "add_to_planned_iteration",
+        "remove_from_iteration",
+        "move_to_next_iteration"
       ],
       "automationType": "on_action"
     },
@@ -8825,9 +10200,11 @@
         "block_status",
         "relations",
         "service",
-        "size"
+        "size",
+        "iteration"
       ],
       "actions": [
+        "request_ai_agent",
         "add_assignee",
         "remove_assignee",
         "move_to_path",
@@ -8841,6 +10218,7 @@
         "connect_parent_card",
         "remove_card_users",
         "change_asap",
+        "change_planned_dates_recalculation_protection",
         "add_user_groups",
         "add_size",
         "add_due_date",
@@ -8854,7 +10232,12 @@
         "change_custom_property_value",
         "property_add_to_child_card",
         "change_type",
-        "change_service"
+        "change_service",
+        "create_card",
+        "add_to_active_iteration",
+        "add_to_planned_iteration",
+        "remove_from_iteration",
+        "move_to_next_iteration"
       ],
       "automationType": "on_action"
     },
@@ -8918,9 +10301,11 @@
         "block_status",
         "relations",
         "service",
-        "size"
+        "size",
+        "iteration"
       ],
       "actions": [
+        "request_ai_agent",
         "add_assignee",
         "remove_assignee",
         "move_to_path",
@@ -8934,6 +10319,7 @@
         "connect_parent_card",
         "remove_card_users",
         "change_asap",
+        "change_planned_dates_recalculation_protection",
         "add_user_groups",
         "add_size",
         "add_due_date",
@@ -8946,7 +10332,12 @@
         "archive",
         "change_custom_property_value",
         "property_add_to_child_card",
-        "change_service"
+        "change_service",
+        "create_card",
+        "add_to_active_iteration",
+        "add_to_planned_iteration",
+        "remove_from_iteration",
+        "move_to_next_iteration"
       ],
       "automationType": "on_action"
     },
@@ -9036,9 +10427,11 @@
         "block_status",
         "relations",
         "service",
-        "size"
+        "size",
+        "iteration"
       ],
       "actions": [
+        "request_ai_agent",
         "add_assignee",
         "remove_assignee",
         "move_to_path",
@@ -9052,6 +10445,7 @@
         "connect_parent_card",
         "remove_card_users",
         "change_asap",
+        "change_planned_dates_recalculation_protection",
         "add_user_groups",
         "add_size",
         "add_due_date",
@@ -9065,7 +10459,12 @@
         "change_custom_property_value",
         "property_add_to_child_card",
         "change_type",
-        "change_service"
+        "change_service",
+        "create_card",
+        "add_to_active_iteration",
+        "add_to_planned_iteration",
+        "remove_from_iteration",
+        "move_to_next_iteration"
       ],
       "automationType": "on_action"
     },
@@ -9156,9 +10555,11 @@
         "block_status",
         "relations",
         "service",
-        "size"
+        "size",
+        "iteration"
       ],
       "actions": [
+        "request_ai_agent",
         "add_assignee",
         "remove_assignee",
         "move_to_path",
@@ -9172,6 +10573,7 @@
         "connect_parent_card",
         "remove_card_users",
         "change_asap",
+        "change_planned_dates_recalculation_protection",
         "add_user_groups",
         "add_size",
         "add_due_date",
@@ -9185,7 +10587,12 @@
         "change_custom_property_value",
         "property_add_to_child_card",
         "change_type",
-        "change_service"
+        "change_service",
+        "create_card",
+        "add_to_active_iteration",
+        "add_to_planned_iteration",
+        "remove_from_iteration",
+        "move_to_next_iteration"
       ],
       "automationType": "on_action"
     },
@@ -9249,9 +10656,11 @@
         "block_status",
         "relations",
         "service",
-        "size"
+        "size",
+        "iteration"
       ],
       "actions": [
+        "request_ai_agent",
         "add_assignee",
         "remove_assignee",
         "move_to_path",
@@ -9265,6 +10674,7 @@
         "connect_parent_card",
         "remove_card_users",
         "change_asap",
+        "change_planned_dates_recalculation_protection",
         "add_user_groups",
         "add_size",
         "add_due_date",
@@ -9278,7 +10688,12 @@
         "change_custom_property_value",
         "property_add_to_child_card",
         "change_type",
-        "change_service"
+        "change_service",
+        "create_card",
+        "add_to_active_iteration",
+        "add_to_planned_iteration",
+        "remove_from_iteration",
+        "move_to_next_iteration"
       ],
       "automationType": "on_action"
     },
@@ -9343,9 +10758,11 @@
         "block_status",
         "relations",
         "service",
-        "size"
+        "size",
+        "iteration"
       ],
       "actions": [
+        "request_ai_agent",
         "add_assignee",
         "remove_assignee",
         "move_to_path",
@@ -9359,6 +10776,7 @@
         "connect_parent_card",
         "remove_card_users",
         "change_asap",
+        "change_planned_dates_recalculation_protection",
         "add_user_groups",
         "add_size",
         "add_due_date",
@@ -9372,7 +10790,12 @@
         "change_custom_property_value",
         "property_add_to_child_card",
         "change_type",
-        "change_service"
+        "change_service",
+        "create_card",
+        "add_to_active_iteration",
+        "add_to_planned_iteration",
+        "remove_from_iteration",
+        "move_to_next_iteration"
       ],
       "automationType": "on_action"
     },
@@ -9437,9 +10860,11 @@
         "block_status",
         "relations",
         "service",
-        "size"
+        "size",
+        "iteration"
       ],
       "actions": [
+        "request_ai_agent",
         "add_assignee",
         "remove_assignee",
         "move_to_path",
@@ -9453,6 +10878,7 @@
         "connect_parent_card",
         "remove_card_users",
         "change_asap",
+        "change_planned_dates_recalculation_protection",
         "add_user_groups",
         "add_size",
         "add_due_date",
@@ -9466,7 +10892,12 @@
         "change_custom_property_value",
         "property_add_to_child_card",
         "change_type",
-        "change_service"
+        "change_service",
+        "create_card",
+        "add_to_active_iteration",
+        "add_to_planned_iteration",
+        "remove_from_iteration",
+        "move_to_next_iteration"
       ],
       "automationType": "on_action"
     },
@@ -9530,9 +10961,11 @@
         "block_status",
         "relations",
         "service",
-        "size"
+        "size",
+        "iteration"
       ],
       "actions": [
+        "request_ai_agent",
         "add_assignee",
         "remove_assignee",
         "move_to_path",
@@ -9546,6 +10979,7 @@
         "connect_parent_card",
         "remove_card_users",
         "change_asap",
+        "change_planned_dates_recalculation_protection",
         "add_user_groups",
         "add_size",
         "add_due_date",
@@ -9559,7 +10993,12 @@
         "change_custom_property_value",
         "property_add_to_child_card",
         "change_type",
-        "change_service"
+        "change_service",
+        "create_card",
+        "add_to_active_iteration",
+        "add_to_planned_iteration",
+        "remove_from_iteration",
+        "move_to_next_iteration"
       ],
       "automationType": "on_action"
     },
@@ -9623,9 +11062,11 @@
         "block_status",
         "relations",
         "service",
-        "size"
+        "size",
+        "iteration"
       ],
       "actions": [
+        "request_ai_agent",
         "add_assignee",
         "remove_assignee",
         "move_to_path",
@@ -9639,6 +11080,7 @@
         "connect_parent_card",
         "remove_card_users",
         "change_asap",
+        "change_planned_dates_recalculation_protection",
         "add_user_groups",
         "add_size",
         "add_due_date",
@@ -9652,7 +11094,12 @@
         "change_custom_property_value",
         "property_add_to_child_card",
         "change_type",
-        "change_service"
+        "change_service",
+        "create_card",
+        "add_to_active_iteration",
+        "add_to_planned_iteration",
+        "remove_from_iteration",
+        "move_to_next_iteration"
       ],
       "automationType": "on_action"
     },
@@ -9717,9 +11164,11 @@
         "block_status",
         "relations",
         "service",
-        "size"
+        "size",
+        "iteration"
       ],
       "actions": [
+        "request_ai_agent",
         "add_assignee",
         "remove_assignee",
         "move_to_path",
@@ -9733,6 +11182,7 @@
         "connect_parent_card",
         "remove_card_users",
         "change_asap",
+        "change_planned_dates_recalculation_protection",
         "add_user_groups",
         "add_size",
         "add_due_date",
@@ -9746,7 +11196,12 @@
         "change_custom_property_value",
         "property_add_to_child_card",
         "change_type",
-        "change_service"
+        "change_service",
+        "create_card",
+        "add_to_active_iteration",
+        "add_to_planned_iteration",
+        "remove_from_iteration",
+        "move_to_next_iteration"
       ],
       "automationType": "on_action"
     },
@@ -9810,9 +11265,11 @@
         "block_status",
         "relations",
         "service",
-        "size"
+        "size",
+        "iteration"
       ],
       "actions": [
+        "request_ai_agent",
         "add_assignee",
         "remove_assignee",
         "move_to_path",
@@ -9826,6 +11283,7 @@
         "connect_parent_card",
         "remove_card_users",
         "change_asap",
+        "change_planned_dates_recalculation_protection",
         "add_user_groups",
         "add_size",
         "add_due_date",
@@ -9839,7 +11297,12 @@
         "change_custom_property_value",
         "property_add_to_child_card",
         "change_type",
-        "change_service"
+        "change_service",
+        "create_card",
+        "add_to_active_iteration",
+        "add_to_planned_iteration",
+        "remove_from_iteration",
+        "move_to_next_iteration"
       ],
       "automationType": "on_action"
     },
@@ -9903,9 +11366,11 @@
         "block_status",
         "relations",
         "service",
-        "size"
+        "size",
+        "iteration"
       ],
       "actions": [
+        "request_ai_agent",
         "add_assignee",
         "remove_assignee",
         "move_to_path",
@@ -9919,6 +11384,7 @@
         "connect_parent_card",
         "remove_card_users",
         "change_asap",
+        "change_planned_dates_recalculation_protection",
         "add_user_groups",
         "add_size",
         "add_due_date",
@@ -9932,7 +11398,12 @@
         "change_custom_property_value",
         "property_add_to_child_card",
         "change_type",
-        "change_service"
+        "change_service",
+        "create_card",
+        "add_to_active_iteration",
+        "add_to_planned_iteration",
+        "remove_from_iteration",
+        "move_to_next_iteration"
       ],
       "automationType": "on_action"
     },
@@ -9996,9 +11467,11 @@
         "block_status",
         "relations",
         "service",
-        "size"
+        "size",
+        "iteration"
       ],
       "actions": [
+        "request_ai_agent",
         "add_assignee",
         "remove_assignee",
         "move_to_path",
@@ -10012,6 +11485,7 @@
         "connect_parent_card",
         "remove_card_users",
         "change_asap",
+        "change_planned_dates_recalculation_protection",
         "add_user_groups",
         "add_size",
         "add_due_date",
@@ -10025,7 +11499,12 @@
         "change_custom_property_value",
         "property_add_to_child_card",
         "change_type",
-        "change_service"
+        "change_service",
+        "create_card",
+        "add_to_active_iteration",
+        "add_to_planned_iteration",
+        "remove_from_iteration",
+        "move_to_next_iteration"
       ],
       "automationType": "on_action"
     },
@@ -10087,9 +11566,11 @@
         "card_author",
         "relations",
         "service",
-        "size"
+        "size",
+        "iteration"
       ],
       "actions": [
+        "request_ai_agent",
         "add_assignee",
         "remove_assignee",
         "move_to_path",
@@ -10103,6 +11584,7 @@
         "connect_parent_card",
         "remove_card_users",
         "change_asap",
+        "change_planned_dates_recalculation_protection",
         "add_user_groups",
         "add_size",
         "add_due_date",
@@ -10116,7 +11598,12 @@
         "change_custom_property_value",
         "property_add_to_child_card",
         "change_type",
-        "change_service"
+        "change_service",
+        "create_card",
+        "add_to_active_iteration",
+        "add_to_planned_iteration",
+        "remove_from_iteration",
+        "move_to_next_iteration"
       ],
       "automationType": "on_action"
     },
@@ -10178,9 +11665,11 @@
         "card_author",
         "relations",
         "service",
-        "size"
+        "size",
+        "iteration"
       ],
       "actions": [
+        "request_ai_agent",
         "add_assignee",
         "remove_assignee",
         "move_to_path",
@@ -10194,6 +11683,7 @@
         "connect_parent_card",
         "remove_card_users",
         "change_asap",
+        "change_planned_dates_recalculation_protection",
         "add_user_groups",
         "add_size",
         "add_due_date",
@@ -10207,7 +11697,12 @@
         "change_custom_property_value",
         "property_add_to_child_card",
         "change_type",
-        "change_service"
+        "change_service",
+        "create_card",
+        "add_to_active_iteration",
+        "add_to_planned_iteration",
+        "remove_from_iteration",
+        "move_to_next_iteration"
       ],
       "automationType": "on_action"
     },
@@ -10269,9 +11764,11 @@
         "card_author",
         "relations",
         "service",
-        "size"
+        "size",
+        "iteration"
       ],
       "actions": [
+        "request_ai_agent",
         "add_assignee",
         "remove_assignee",
         "move_to_path",
@@ -10285,6 +11782,7 @@
         "connect_parent_card",
         "remove_card_users",
         "change_asap",
+        "change_planned_dates_recalculation_protection",
         "add_user_groups",
         "add_size",
         "add_due_date",
@@ -10298,7 +11796,269 @@
         "change_custom_property_value",
         "property_add_to_child_card",
         "change_type",
-        "change_service"
+        "change_service",
+        "create_card",
+        "add_to_active_iteration",
+        "add_to_planned_iteration",
+        "remove_from_iteration",
+        "move_to_next_iteration"
+      ],
+      "automationType": "on_action"
+    },
+    {
+      "type": "iteration_card_added",
+      "name": "Card is added to an iteration",
+      "attributes": {
+        "schema": {
+          "columns": [
+            "Field name",
+            "Type",
+            "Constraints",
+            "Required",
+            "Description"
+          ],
+          "data": [
+            {
+              "key": "type",
+              "entries": [
+                "type",
+                "string",
+                "iteration_card_added",
+                "yes",
+                ""
+              ]
+            },
+            {
+              "key": "hasToFireOnCardCreation",
+              "entries": [
+                "hasToFireOnCardCreation",
+                "boolean",
+                "false",
+                "yes",
+                ""
+              ]
+            },
+            {
+              "key": "data",
+              "entries": [
+                "data",
+                "object",
+                "",
+                "no",
+                ""
+              ]
+            }
+          ],
+          "linkField": "Type",
+          "objectProperties": {
+            "data": {
+              "schema": {
+                "columns": [
+                  "Field name",
+                  "Type",
+                  "Constraints",
+                  "Required",
+                  "Description"
+                ],
+                "data": [
+                  {
+                    "key": "source",
+                    "entries": [
+                      "source",
+                      "enum",
+                      [
+                        "manual",
+                        "board"
+                      ],
+                      "no",
+                      "\"manual\" - card was added to the iteration manually,\n \"board\" - card got into the iteration from a board.\nIf absent, any source matches, including unfinished cards an iteration finish moves to the next iteration"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "conditions": [
+        "path",
+        "card_type",
+        "card_state",
+        "child_cards_state",
+        "tag",
+        "custom_property",
+        "due_date",
+        "updater",
+        "card_is_request",
+        "card_author",
+        "block_status",
+        "relations",
+        "service",
+        "size",
+        "iteration"
+      ],
+      "actions": [
+        "request_ai_agent",
+        "add_assignee",
+        "remove_assignee",
+        "move_to_path",
+        "move_on_board",
+        "add_tag",
+        "remove_tags",
+        "add_card_users",
+        "add_property",
+        "add_child_card",
+        "add_parent_card",
+        "connect_parent_card",
+        "remove_card_users",
+        "change_asap",
+        "change_planned_dates_recalculation_protection",
+        "add_user_groups",
+        "add_size",
+        "add_due_date",
+        "remove_due_date",
+        "complete_checklists",
+        "sort_cards",
+        "add_comment",
+        "card_add_sla",
+        "card_remove_sla",
+        "archive",
+        "change_custom_property_value",
+        "property_add_to_child_card",
+        "change_type",
+        "change_service",
+        "create_card",
+        "add_to_active_iteration",
+        "add_to_planned_iteration",
+        "remove_from_iteration",
+        "move_to_next_iteration"
+      ],
+      "automationType": "on_action"
+    },
+    {
+      "type": "iteration_card_removed",
+      "name": "Card is removed from an iteration",
+      "attributes": {
+        "schema": {
+          "columns": [
+            "Field name",
+            "Type",
+            "Constraints",
+            "Required",
+            "Description"
+          ],
+          "data": [
+            {
+              "key": "type",
+              "entries": [
+                "type",
+                "string",
+                "iteration_card_removed",
+                "yes",
+                ""
+              ]
+            },
+            {
+              "key": "hasToFireOnCardCreation",
+              "entries": [
+                "hasToFireOnCardCreation",
+                "boolean",
+                "false",
+                "yes",
+                ""
+              ]
+            },
+            {
+              "key": "data",
+              "entries": [
+                "data",
+                "object",
+                "",
+                "no",
+                ""
+              ]
+            }
+          ],
+          "linkField": "Type",
+          "objectProperties": {
+            "data": {
+              "schema": {
+                "columns": [
+                  "Field name",
+                  "Type",
+                  "Constraints",
+                  "Required",
+                  "Description"
+                ],
+                "data": [
+                  {
+                    "key": "manual_only",
+                    "entries": [
+                      "manual_only",
+                      "boolean",
+                      "",
+                      "no",
+                      "If true, fires only when the card is explicitly removed from the iteration, not when it is displaced into another iteration, archived, deleted, moved out of the space or removed as a board-derived membership"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "conditions": [
+        "path",
+        "card_type",
+        "card_state",
+        "child_cards_state",
+        "tag",
+        "custom_property",
+        "due_date",
+        "updater",
+        "card_is_request",
+        "card_author",
+        "block_status",
+        "relations",
+        "service",
+        "size",
+        "iteration"
+      ],
+      "actions": [
+        "request_ai_agent",
+        "add_assignee",
+        "remove_assignee",
+        "move_to_path",
+        "move_on_board",
+        "add_tag",
+        "remove_tags",
+        "add_card_users",
+        "add_property",
+        "add_child_card",
+        "add_parent_card",
+        "connect_parent_card",
+        "remove_card_users",
+        "change_asap",
+        "change_planned_dates_recalculation_protection",
+        "add_user_groups",
+        "add_size",
+        "add_due_date",
+        "remove_due_date",
+        "complete_checklists",
+        "sort_cards",
+        "add_comment",
+        "card_add_sla",
+        "card_remove_sla",
+        "archive",
+        "change_custom_property_value",
+        "property_add_to_child_card",
+        "change_type",
+        "change_service",
+        "create_card",
+        "add_to_active_iteration",
+        "add_to_planned_iteration",
+        "remove_from_iteration",
+        "move_to_next_iteration"
       ],
       "automationType": "on_action"
     },
@@ -10424,9 +12184,11 @@
         "block_status",
         "relations",
         "service",
-        "size"
+        "size",
+        "iteration"
       ],
       "actions": [
+        "request_ai_agent",
         "add_assignee",
         "remove_assignee",
         "move_to_path",
@@ -10440,6 +12202,7 @@
         "connect_parent_card",
         "remove_card_users",
         "change_asap",
+        "change_planned_dates_recalculation_protection",
         "add_user_groups",
         "add_size",
         "remove_due_date",
@@ -10452,7 +12215,12 @@
         "change_custom_property_value",
         "property_add_to_child_card",
         "change_type",
-        "change_service"
+        "change_service",
+        "create_card",
+        "add_to_active_iteration",
+        "add_to_planned_iteration",
+        "remove_from_iteration",
+        "move_to_next_iteration"
       ],
       "automationType": "on_date"
     },
@@ -10578,9 +12346,11 @@
         "block_status",
         "relations",
         "service",
-        "size"
+        "size",
+        "iteration"
       ],
       "actions": [
+        "request_ai_agent",
         "add_assignee",
         "remove_assignee",
         "move_to_path",
@@ -10594,6 +12364,7 @@
         "connect_parent_card",
         "remove_card_users",
         "change_asap",
+        "change_planned_dates_recalculation_protection",
         "add_user_groups",
         "add_size",
         "remove_due_date",
@@ -10606,7 +12377,12 @@
         "change_custom_property_value",
         "property_add_to_child_card",
         "change_type",
-        "change_service"
+        "change_service",
+        "create_card",
+        "add_to_active_iteration",
+        "add_to_planned_iteration",
+        "remove_from_iteration",
+        "move_to_next_iteration"
       ],
       "automationType": "on_date"
     },
@@ -10741,9 +12517,11 @@
         "block_status",
         "relations",
         "service",
-        "size"
+        "size",
+        "iteration"
       ],
       "actions": [
+        "request_ai_agent",
         "add_assignee",
         "remove_assignee",
         "move_to_path",
@@ -10757,6 +12535,7 @@
         "connect_parent_card",
         "remove_card_users",
         "change_asap",
+        "change_planned_dates_recalculation_protection",
         "add_user_groups",
         "add_size",
         "remove_due_date",
@@ -10769,7 +12548,336 @@
         "change_custom_property_value",
         "property_add_to_child_card",
         "change_type",
-        "change_service"
+        "change_service",
+        "create_card",
+        "add_to_active_iteration",
+        "add_to_planned_iteration",
+        "remove_from_iteration",
+        "move_to_next_iteration"
+      ],
+      "automationType": "on_date"
+    },
+    {
+      "type": "iteration_start_date_on_date",
+      "name": "Iteration start date has come",
+      "attributes": {
+        "schema": {
+          "columns": [
+            "Field name",
+            "Type",
+            "Constraints",
+            "Required",
+            "Description"
+          ],
+          "data": [
+            {
+              "key": "type",
+              "entries": [
+                "type",
+                "string",
+                "iteration_start_date_on_date",
+                "yes",
+                ""
+              ]
+            },
+            {
+              "key": "data",
+              "entries": [
+                "data",
+                "object",
+                "",
+                "yes",
+                "Data needed for this type"
+              ]
+            }
+          ],
+          "linkField": "Type",
+          "objectProperties": {
+            "data": {
+              "schema": {
+                "columns": [
+                  "Field name",
+                  "Type",
+                  "Constraints",
+                  "Required",
+                  "Description"
+                ],
+                "data": [
+                  {
+                    "key": "timezone",
+                    "entries": [
+                      "timezone",
+                      "string",
+                      "",
+                      "yes",
+                      " Example: \"UTC\" "
+                    ]
+                  },
+                  {
+                    "key": "variant",
+                    "entries": [
+                      "variant",
+                      "enum",
+                      [
+                        "date_moment_came",
+                        "date_day_came",
+                        "time_left_before_date",
+                        "time_passed_after_date"
+                      ],
+                      "yes",
+                      "\"date_moment_came\" - the date has come,\n \"date_day_came\" - the day of date has come,\n \"time_left_before_date\" - left before the date,\n \"time_passed_after_date\" - After the date has passed"
+                    ]
+                  },
+                  {
+                    "key": "offset",
+                    "entries": [
+                      "offset",
+                      "number",
+                      "",
+                      "only for variants: \n\"time_left_before_date\",\n \"time_passed_after_date\"",
+                      "define deviation from date"
+                    ]
+                  },
+                  {
+                    "key": "offset_units",
+                    "entries": [
+                      "offset_units",
+                      "enum",
+                      [
+                        "hour",
+                        "day"
+                      ],
+                      "only for variants: \n \"time_left_before_date\",\n \"time_passed_after_date\"",
+                      "define deviation units"
+                    ]
+                  },
+                  {
+                    "key": "exact_time",
+                    "entries": [
+                      "exact_time",
+                      "string",
+                      "",
+                      "no",
+                      "for variants: \n \"time_left_before_date\",\n \"time_passed_after_date\"\n \"date_day_came\".\nSet if you need exact time. Example: \"21:00\""
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "conditions": [
+        "path",
+        "card_type",
+        "card_state",
+        "child_cards_state",
+        "tag",
+        "custom_property",
+        "card_is_request",
+        "card_author",
+        "block_status",
+        "relations",
+        "service",
+        "size",
+        "iteration"
+      ],
+      "actions": [
+        "request_ai_agent",
+        "add_assignee",
+        "remove_assignee",
+        "move_to_path",
+        "move_on_board",
+        "add_tag",
+        "remove_tags",
+        "add_card_users",
+        "add_property",
+        "add_child_card",
+        "add_parent_card",
+        "connect_parent_card",
+        "remove_card_users",
+        "change_asap",
+        "change_planned_dates_recalculation_protection",
+        "add_user_groups",
+        "add_size",
+        "remove_due_date",
+        "complete_checklists",
+        "sort_cards",
+        "add_comment",
+        "card_add_sla",
+        "card_remove_sla",
+        "archive",
+        "change_custom_property_value",
+        "property_add_to_child_card",
+        "change_type",
+        "change_service",
+        "create_card",
+        "add_to_active_iteration",
+        "add_to_planned_iteration",
+        "remove_from_iteration",
+        "move_to_next_iteration"
+      ],
+      "automationType": "on_date"
+    },
+    {
+      "type": "iteration_finish_date_on_date",
+      "name": "Iteration finish date has come",
+      "attributes": {
+        "schema": {
+          "columns": [
+            "Field name",
+            "Type",
+            "Constraints",
+            "Required",
+            "Description"
+          ],
+          "data": [
+            {
+              "key": "type",
+              "entries": [
+                "type",
+                "string",
+                "iteration_finish_date_on_date",
+                "yes",
+                ""
+              ]
+            },
+            {
+              "key": "data",
+              "entries": [
+                "data",
+                "object",
+                "",
+                "yes",
+                "Data needed for this type"
+              ]
+            }
+          ],
+          "linkField": "Type",
+          "objectProperties": {
+            "data": {
+              "schema": {
+                "columns": [
+                  "Field name",
+                  "Type",
+                  "Constraints",
+                  "Required",
+                  "Description"
+                ],
+                "data": [
+                  {
+                    "key": "timezone",
+                    "entries": [
+                      "timezone",
+                      "string",
+                      "",
+                      "yes",
+                      " Example: \"UTC\" "
+                    ]
+                  },
+                  {
+                    "key": "variant",
+                    "entries": [
+                      "variant",
+                      "enum",
+                      [
+                        "date_moment_came",
+                        "date_day_came",
+                        "time_left_before_date",
+                        "time_passed_after_date"
+                      ],
+                      "yes",
+                      "\"date_moment_came\" - the date has come,\n \"date_day_came\" - the day of date has come,\n \"time_left_before_date\" - left before the date,\n \"time_passed_after_date\" - After the date has passed"
+                    ]
+                  },
+                  {
+                    "key": "offset",
+                    "entries": [
+                      "offset",
+                      "number",
+                      "",
+                      "only for variants: \n\"time_left_before_date\",\n \"time_passed_after_date\"",
+                      "define deviation from date"
+                    ]
+                  },
+                  {
+                    "key": "offset_units",
+                    "entries": [
+                      "offset_units",
+                      "enum",
+                      [
+                        "hour",
+                        "day"
+                      ],
+                      "only for variants: \n \"time_left_before_date\",\n \"time_passed_after_date\"",
+                      "define deviation units"
+                    ]
+                  },
+                  {
+                    "key": "exact_time",
+                    "entries": [
+                      "exact_time",
+                      "string",
+                      "",
+                      "no",
+                      "for variants: \n \"time_left_before_date\",\n \"time_passed_after_date\"\n \"date_day_came\".\nSet if you need exact time. Example: \"21:00\""
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "conditions": [
+        "path",
+        "card_type",
+        "card_state",
+        "child_cards_state",
+        "tag",
+        "custom_property",
+        "card_is_request",
+        "card_author",
+        "block_status",
+        "relations",
+        "service",
+        "size",
+        "iteration"
+      ],
+      "actions": [
+        "request_ai_agent",
+        "add_assignee",
+        "remove_assignee",
+        "move_to_path",
+        "move_on_board",
+        "add_tag",
+        "remove_tags",
+        "add_card_users",
+        "add_property",
+        "add_child_card",
+        "add_parent_card",
+        "connect_parent_card",
+        "remove_card_users",
+        "change_asap",
+        "change_planned_dates_recalculation_protection",
+        "add_user_groups",
+        "add_size",
+        "remove_due_date",
+        "complete_checklists",
+        "sort_cards",
+        "add_comment",
+        "card_add_sla",
+        "card_remove_sla",
+        "archive",
+        "change_custom_property_value",
+        "property_add_to_child_card",
+        "change_type",
+        "change_service",
+        "create_card",
+        "add_to_active_iteration",
+        "add_to_planned_iteration",
+        "remove_from_iteration",
+        "move_to_next_iteration"
       ],
       "automationType": "on_date"
     }

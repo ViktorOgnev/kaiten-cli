@@ -32,7 +32,13 @@ COMPANY_USERS_DEFAULT_LIMIT = 100
 NAMED_PERMISSIONS = {
     "type": "object",
     "additionalProperties": {"type": "boolean"},
-    "description": "Named company permissions: partial name-to-boolean map. Send separately from the numeric permissions mask.",
+    "description": "Partial company permission map, including mcpConnections. Send separately from the numeric permissions mask.",
+}
+
+
+EXTERNAL_STATUS = {
+    "type": "string",
+    "description": "Filter company members by external membership status.",
 }
 
 
@@ -48,10 +54,19 @@ TOOLS = (
                 "limit": {
                     "type": "integer",
                     "minimum": 1,
-                    "maximum": 100,
-                    "description": "Max results (default 50, max 100)",
+                    "maximum": 500,
+                    "description": "Max results (default 50, max 500).",
                 },
-                "offset": {"type": "integer", "minimum": 0, "description": "Pagination offset"},
+                "offset": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Legacy offset. Use last_user_id for the next page.",
+                },
+                "last_user_id": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Highest user ID from the previous page.",
+                },
                 "compact": {
                     "type": "boolean",
                     "description": "Return compact response without heavy fields.",
@@ -71,11 +86,12 @@ TOOLS = (
             method="GET",
             path_template="/spaces/{space_id}/users",
             path_fields=("space_id",),
-            query_fields=("limit", "offset", "include_inherited_access", "inactive"),
+            query_fields=("limit", "last_user_id", "include_inherited_access", "inactive"),
         ),
         response_policy=ResponsePolicy(
             compact_supported=True, default_limit=50, result_kind="list"
         ),
+        runtime_behavior=RuntimeBehavior(payload_validator=validate_public_request),
         examples=(
             ExampleSpec(
                 command="kaiten --json space-users list --space-id 1 --compact",
@@ -83,7 +99,7 @@ TOOLS = (
             ),
         ),
         usage_notes=(
-            "This direct command returns one page; increase offset to read subsequent pages.",
+            "This direct command returns one page. Pass the highest user ID on that page as last_user_id.",
         ),
     ),
     make_tool(
@@ -219,6 +235,11 @@ TOOLS = (
         input_schema={
             "type": "object",
             "properties": {
+                "external_status": EXTERNAL_STATUS,
+                "external_members_status": {
+                    "type": "boolean",
+                    "description": "Return the external member count and default group status.",
+                },
                 "for_members_section": {
                     "type": "boolean",
                     "description": "Use the administrative Members section response shape (default true).",
@@ -295,6 +316,8 @@ TOOLS = (
             method="GET",
             path_template="/company/users",
             query_fields=(
+                "external_status",
+                "external_members_status",
                 "for_members_section",
                 "query",
                 "limit",
@@ -319,7 +342,10 @@ TOOLS = (
             default_limit=COMPANY_USERS_DEFAULT_LIMIT,
             result_kind="list",
         ),
-        runtime_behavior=RuntimeBehavior(request_shaper=company_members_section_request),
+        runtime_behavior=RuntimeBehavior(
+            request_shaper=company_members_section_request,
+            payload_validator=validate_public_request,
+        ),
         examples=(
             ExampleSpec(
                 command="kaiten --json company-users list --limit 100 --offset 0 --compact",
@@ -347,6 +373,7 @@ TOOLS = (
         input_schema={
             "type": "object",
             "properties": {
+                "external_status": EXTERNAL_STATUS,
                 "for_members_section": {
                     "type": "boolean",
                     "description": "Use the administrative Members response shape (default true).",
@@ -410,6 +437,7 @@ TOOLS = (
             method="GET",
             path_template="/company/users",
             query_fields=(
+                "external_status",
                 "for_members_section",
                 "query",
                 "access_type_permissions",
@@ -646,11 +674,16 @@ TOOLS = (
             "type": "object",
             "properties": {
                 "query": {"type": "string", "description": "Search query"},
-                "limit": {"type": "integer", "description": "Max results to return"},
-                "offset": {"type": "integer", "description": "Offset for pagination"},
+                "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "description": "Max results to return",
+                },
+                "offset": {"type": "integer", "minimum": 0, "description": "Offset for pagination"},
                 "with_tree_entities": {
                     "type": "boolean",
-                    "description": "Add tree entities for each group",
+                    "description": "Legacy option. Use group-entities list-all for current servers.",
                 },
                 "with_users_count": {
                     "type": "boolean",

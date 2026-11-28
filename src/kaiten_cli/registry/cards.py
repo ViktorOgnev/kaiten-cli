@@ -10,6 +10,7 @@ from kaiten_cli.models import (
     RuntimeBehavior,
 )
 from kaiten_cli.registry.base import make_tool
+from kaiten_cli.runtime.public_validation import validate_automation_context
 from kaiten_cli.runtime.behaviors import (
     archive_card_request,
     execute_cards_batch_get,
@@ -149,6 +150,7 @@ LIST_CARD_SCHEMA = {
             "type": "string",
             "description": "Comma-separated field names to return per card. Strips everything else. Example: 'id,title,created,last_moved_to_done_at'",
         },
+        "project_ids": {"type": "string", "description": "Comma-separated project UUIDs."},
         "order_space_id": {"type": "integer", "description": "Order by space id"},
         "organizations_ids": {
             "type": "string",
@@ -160,6 +162,14 @@ LIST_CARD_SCHEMA = {
         },
     },
 }
+
+
+AUTOMATION_CONTEXT = {
+    "type": "string",
+    "minLength": 1,
+    "description": "Signed X-Kaiten-Automation context received from an external webhook.",
+}
+AUTOMATION_CONTEXT_HEADERS = (("automation_context", "X-Kaiten-Automation"),)
 
 
 TOOLS = (
@@ -224,6 +234,7 @@ TOOLS = (
                 "limit",
                 "offset",
                 "relations",
+                "project_ids",
                 "order_space_id",
                 "organizations_ids",
                 "broken_api",
@@ -379,6 +390,7 @@ TOOLS = (
         input_schema={
             "type": "object",
             "properties": {
+                "automation_context": AUTOMATION_CONTEXT,
                 "title": {"type": ["string", "number"], "description": "Card title (1-1024 chars)"},
                 "board_id": {"type": "integer", "description": "Target board ID"},
                 "compact": {
@@ -515,6 +527,7 @@ TOOLS = (
         operation=OperationSpec(
             method="POST",
             path_template="/cards",
+            header_fields=AUTOMATION_CONTEXT_HEADERS,
             body_fields=(
                 "title",
                 "board_id",
@@ -550,6 +563,7 @@ TOOLS = (
         response_policy=ResponsePolicy(
             compact_supported=True, fields_supported=True, result_kind="entity"
         ),
+        runtime_behavior=RuntimeBehavior(payload_validator=validate_automation_context),
         examples=(
             ExampleSpec(
                 command='kaiten --json cards create --title "Smoke task" --board-id 10',
@@ -568,6 +582,11 @@ TOOLS = (
         input_schema={
             "type": "object",
             "properties": {
+                "automation_context": AUTOMATION_CONTEXT,
+                "ignore_planned_dates_recalculation": {
+                    "type": "boolean",
+                    "description": "Skip planned date recalculation for this card.",
+                },
                 "card_id": {"type": ["integer", "string"], "description": "Card ID or key"},
                 "compact": {
                     "type": "boolean",
@@ -716,7 +735,9 @@ TOOLS = (
             method="PATCH",
             path_template="/cards/{card_id}",
             path_fields=("card_id",),
+            header_fields=AUTOMATION_CONTEXT_HEADERS,
             body_fields=(
+                "ignore_planned_dates_recalculation",
                 "title",
                 "description",
                 "board_id",
@@ -753,6 +774,7 @@ TOOLS = (
         response_policy=ResponsePolicy(
             compact_supported=True, fields_supported=True, result_kind="entity"
         ),
+        runtime_behavior=RuntimeBehavior(payload_validator=validate_automation_context),
         examples=(
             ExampleSpec(
                 command='kaiten cards update --card-id 123 --title "Renamed"',

@@ -259,7 +259,8 @@ def test_snapshot_build_analytics_requires_window():
 
 @pytest.mark.asyncio
 @respx.mock
-async def test_snapshot_build_analytics_includes_time_logs(monkeypatch, tmp_path):
+@pytest.mark.parametrize("cursor_pages", [False, True])
+async def test_snapshot_build_analytics_includes_time_logs(monkeypatch, tmp_path, cursor_pages):
     monkeypatch.setenv("KAITEN_DOMAIN", "sandbox")
     monkeypatch.setenv("KAITEN_TOKEN", "test-token")
     monkeypatch.setattr(
@@ -289,9 +290,17 @@ async def test_snapshot_build_analytics_includes_time_logs(monkeypatch, tmp_path
             ],
         )
     )
-    respx.get("https://sandbox.kaiten.ru/api/latest/spaces/10/activity").mock(
-        return_value=Response(200, json=[{"id": 1, "created": "2026-03-01T00:00:00Z"}])
-    )
+    activity_url = "https://sandbox.kaiten.ru/api/latest/spaces/10/activity"
+    event = {"id": "1", "created": "2026-03-01T00:00:00Z", "author_id": 5}
+    if cursor_pages:
+        next_page = respx.get(activity_url, params={"cursor": "page-2"}).respond(
+            200, json={"items": [{**event, "id": "2"}], "next_cursor": None, "limit": 100}
+        )
+        respx.get(activity_url).respond(
+            200, json={"items": [event], "next_cursor": "page-2", "limit": 100}
+        )
+    else:
+        respx.get(activity_url).respond(200, json=[event])
     respx.get("https://sandbox.kaiten.ru/api/latest/cards/1/location-history").mock(
         return_value=Response(
             200,
@@ -323,6 +332,10 @@ async def test_snapshot_build_analytics_includes_time_logs(monkeypatch, tmp_path
     )
     result = await execute_tool(tool, payload)
 
+    assert result["datasets"]["activity_rows"] == (2 if cursor_pages else 1)
+    if cursor_pages:
+        assert next_page.called
+        assert next_page.calls.last.request.url.params["created_after"] == "2026-01-01T00:00:00Z"
     assert result["datasets"]["time_log_cards"] == 1
     assert result["datasets"]["time_logs"] == 1
     assert [stage["name"] for stage in result["meta"]["trace"]["stages"]] == [

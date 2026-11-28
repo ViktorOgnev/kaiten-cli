@@ -8,6 +8,15 @@ from kaiten_cli.runtime.behaviors import payload_body_request
 from kaiten_cli.runtime.transforms import DEFAULT_LIMIT
 
 
+NOTIFICATION_CHANNELS = {
+    "type": "array",
+    "items": {
+        "type": "string",
+        "enum": ["inner", "mobile_app", "email", "slack", "telegram", "max_messenger"],
+    },
+}
+
+
 TOOLS = (
     make_tool(
         canonical_name="card-members.list",
@@ -148,6 +157,10 @@ TOOLS = (
                 },
                 "ids": {"type": "string", "description": "Comma-separated user IDs."},
                 "uids": {"type": "string", "description": "Comma-separated user UUIDs."},
+                "exclude_members_by_entity_uid": {
+                    "type": "string",
+                    "description": "Exclude direct, inherited and group members of the given entity UID.",
+                },
                 "exclude_directly_added_members_by_entity_uid": {
                     "type": "string",
                     "description": "Exclude users directly added to the given entity UID.",
@@ -180,6 +193,7 @@ TOOLS = (
                 "access_type_permissions",
                 "ids",
                 "uids",
+                "exclude_members_by_entity_uid",
                 "exclude_directly_added_members_by_entity_uid",
                 "limit",
                 "offset",
@@ -279,16 +293,22 @@ TOOLS = (
                 "telegram_settings": {"type": "object", "description": "Telegram settings"},
                 "slack_settings": {"type": "object", "description": "Slack settings"},
                 "notification_enabled_channels": {
-                    "type": "array",
-                    "items": {
-                        "enum": ["inner", "mobile_app", "email", "slack", "telegram"],
-                        "type": "string",
-                    },
+                    **NOTIFICATION_CHANNELS,
                     "description": "List of enabled channels for notifications",
                 },
                 "notification_settings": {
                     "type": "object",
-                    "description": "Channel lists where notifications for specified events should be sent",
+                    "description": "Channel lists per event. Read and merge the current settings before sending. Use an empty list to disable an event.",
+                    "properties": {
+                        "meet_transcription_ready": {
+                            **NOTIFICATION_CHANNELS,
+                            "description": "Channels for meeting transcription notifications.",
+                        },
+                        "meet_recording_ready": {
+                            **NOTIFICATION_CHANNELS,
+                            "description": "Channels for meeting recording notifications.",
+                        },
+                    },
                 },
                 "ui_version": {
                     "enum": [1, 2],

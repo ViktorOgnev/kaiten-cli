@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from kaiten_cli.models import ExampleSpec, OperationSpec, ResponsePolicy, RuntimeBehavior
 from kaiten_cli.registry.base import make_tool
-from kaiten_cli.runtime.behaviors import encode_object_query_request, payload_body_request
+from kaiten_cli.runtime.behaviors import directory_record_filters_request, payload_body_request
 
 DIRECTORY_ID = {"type": "string", "description": "Custom directory ID (UUID)."}
 FIELD_ID = {"type": "string", "description": "Custom directory field ID (UUID)."}
@@ -316,6 +316,11 @@ TOOLS = (
                     "type": "boolean",
                     "description": "When enabled, directory records can be edited from cards without custom properties permission",
                 },
+                "expected_field_ids": {
+                    "type": "array",
+                    "items": {"type": "string", "format": "uuid"},
+                    "description": "Previously read field UUIDs to compare when replacing the field list.",
+                },
                 "fields": {
                     "type": "array",
                     "description": "Full fields list. Fields omitted from this array are soft-deleted (condition=removed).",
@@ -412,6 +417,7 @@ TOOLS = (
                 "multi_select",
                 "allow_editing",
                 "fields",
+                "expected_field_ids",
             ),
         ),
         runtime_behavior=RuntimeBehavior(request_shaper=payload_body_request),
@@ -706,7 +712,11 @@ TOOLS = (
                     "description": "Filter by condition values: active | inactive | removed",
                     "items": {"type": "string"},
                 },
-                "filters": {"type": "object", "description": "Advanced field-based filters (JSON)"},
+                "filters": {
+                    "type": ["array", "object"],
+                    "items": {"type": "object"},
+                    "description": "JSON array of field filters with fieldId, fieldType, comparison and an optional value. Objects use the legacy JSON encoding.",
+                },
                 "filter_operator": {
                     "type": "string",
                     "enum": ["and", "or"],
@@ -738,7 +748,7 @@ TOOLS = (
             ),
         ),
         response_policy=ResponsePolicy(default_limit=100, result_kind="list"),
-        runtime_behavior=RuntimeBehavior(request_shaper=encode_object_query_request),
+        runtime_behavior=RuntimeBehavior(request_shaper=directory_record_filters_request),
         examples=(
             ExampleSpec(
                 command="kaiten --json custom-directory-records list --directory-id dir-uuid --profile summary",

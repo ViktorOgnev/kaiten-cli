@@ -404,15 +404,25 @@ TOOLS = (
         description="List template checklists for a space.",
         input_schema={
             "type": "object",
-            "properties": {"space_uid": {"type": "string", "description": "Space UID."}},
+            "properties": {
+                "space_uid": {"type": "string", "description": "Space UID."},
+                "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "description": "Max results",
+                },
+                "offset": {"type": "integer", "minimum": 0, "description": "Pagination offset"},
+            },
             "required": ["space_uid"],
         },
         operation=OperationSpec(
             method="GET",
             path_template="/spaces/{space_uid}/template-checklists",
             path_fields=("space_uid",),
+            query_fields=("limit", "offset"),
         ),
-        response_policy=ResponsePolicy(result_kind="list"),
+        response_policy=ResponsePolicy(default_limit=100, result_kind="list"),
         examples=(
             ExampleSpec(
                 command="kaiten --json space-template-checklists list --space-uid space-uuid",

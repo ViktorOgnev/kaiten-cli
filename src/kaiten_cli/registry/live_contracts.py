@@ -32,6 +32,10 @@ class LiveContract:
 
 
 _SPECIAL_CONTRACTS: dict[str, LiveContract] = {
+    "iteration-cards.remove-batch": LiveContract(
+        status=LIVE_STATUS_NOT_VALIDATED,
+        note="The documented batch removal request is tested offline and has not been validated on a live tenant.",
+    ),
     "api-keys.create": LiveContract(
         status=LIVE_STATUS_POLICY_EXCLUDED,
         note="Creating API keys is excluded from live validation because teardown would require testing key deletion.",

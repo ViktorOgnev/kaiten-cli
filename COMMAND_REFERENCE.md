@@ -2,7 +2,7 @@
 
 > This file is generated from the local registry. Do not edit by hand.
 
-`kaiten-cli` currently exposes **450** canonical commands across **37** registry modules.
+`kaiten-cli` currently exposes **451** canonical commands across **37** registry modules.
 
 ## Module Index
 
@@ -29,7 +29,7 @@
 | Custom properties | `custom_properties` | 25 | [Open](#module-custom-properties) |
 | Documents | `documents` | 13 | [Open](#module-documents) |
 | Dashboards | `dashboards` | 16 | [Open](#module-dashboards) |
-| Iterations | `iterations` | 9 | [Open](#module-iterations) |
+| Iterations | `iterations` | 10 | [Open](#module-iterations) |
 | Webhooks | `webhooks` | 9 | [Open](#module-webhooks) |
 | Automations and workflows | `automations` | 11 | [Open](#module-automations) |
 | Restrictions | `restrictions` | 6 | [Open](#module-restrictions) |
@@ -45,7 +45,7 @@
 | Utilities | `utilities` | 15 | [Open](#module-utilities) |
 | Local snapshots | `snapshot` | 5 | [Open](#module-snapshot) |
 | Local queries | `query` | 2 | [Open](#module-query) |
-| **Total** | **37** | **450** | |
+| **Total** | **37** | **451** | |
 
 ## Conventions
 
@@ -1686,6 +1686,7 @@ cards
 
 | Argument | Type | Required | Enum | Constraints | Description |
 |---|---|---|---|---|---|
+| `automation_context` | `string` | no | — | minLength=1 | Signed X-Kaiten-Automation context received from an external webhook. |
 | `title` | `string|number` | yes | — | — | Card title (1-1024 chars) |
 | `board_id` | `integer` | yes | — | — | Target board ID |
 | `compact` | `boolean` | no | — | — | Return compact response without heavy fields (avatars, nested user objects) |
@@ -1899,6 +1900,7 @@ cards
 | `compact` | `boolean` | no | — | — | Return compact response without heavy fields (avatars, nested user objects) |
 | `relations` | `string` | no | — | — | Comma-separated relations to include (members,type,custom_properties,...) or 'none' to exclude all. Default: include all. |
 | `fields` | `string` | no | — | — | Comma-separated field names to return per card. Strips everything else. Example: 'id,title,created,last_moved_to_done_at' |
+| `project_ids` | `string` | no | — | — | Comma-separated project UUIDs. |
 | `order_space_id` | `integer` | no | — | — | Order by space id |
 | `organizations_ids` | `string` | no | — | — | Search by organizations filter, comma separated |
 | `broken_api` | `boolean` | no | — | — | Backward compatibility flag for user-type custom properties. true (default until 2026-04-01): returns user UID strings. false: returns user integer IDs. Recommended: use broken_api=false for new integrations. |
@@ -1993,6 +1995,7 @@ cards
 | `compact` | `boolean` | no | — | — | Return compact response without heavy fields (default true for bulk) |
 | `relations` | `string` | no | — | — | Relations to include or 'none' to exclude all nested objects (default 'none' for bulk). |
 | `fields` | `string` | no | — | — | Comma-separated field names to return per card after pagination. |
+| `project_ids` | `string` | no | — | — | Comma-separated project UUIDs. |
 | `order_space_id` | `integer` | no | — | — | Order by space id |
 | `organizations_ids` | `string` | no | — | — | Search by organizations filter, comma separated |
 | `broken_api` | `boolean` | no | — | — | Backward compatibility flag for user-type custom properties. true (default until 2026-04-01): returns user UID strings. false: returns user integer IDs. Recommended: use broken_api=false for new integrations. |
@@ -2131,6 +2134,8 @@ cards
 
 | Argument | Type | Required | Enum | Constraints | Description |
 |---|---|---|---|---|---|
+| `automation_context` | `string` | no | — | minLength=1 | Signed X-Kaiten-Automation context received from an external webhook. |
+| `ignore_planned_dates_recalculation` | `boolean` | no | — | — | Skip planned date recalculation for this card. |
 | `card_id` | `integer|string` | yes | — | — | Card ID or key |
 | `compact` | `boolean` | no | — | — | Return compact response without heavy fields (avatars, nested user objects) |
 | `fields` | `string` | no | — | — | Comma-separated field names to keep in the response. Example: 'id,title,state' |
@@ -2640,6 +2645,7 @@ _No tool-specific arguments._
 | `access_type_permissions` | `string` | no | `member`, `guest` | — | Filter by Kaiten access type when supported by the endpoint. |
 | `ids` | `string` | no | — | — | Comma-separated user IDs. |
 | `uids` | `string` | no | — | — | Comma-separated user UUIDs. |
+| `exclude_members_by_entity_uid` | `string` | no | — | — | Exclude direct, inherited and group members of the given entity UID. |
 | `exclude_directly_added_members_by_entity_uid` | `string` | no | — | — | Exclude users directly added to the given entity UID. |
 | `limit` | `integer` | no | — | — | Maximum number of users to return (default 50). |
 | `offset` | `integer` | no | — | — | Number of users to skip (for pagination). |
@@ -2701,8 +2707,15 @@ _No tool-specific arguments._
 | `telegram_settings` | `object` | no | — | — | Telegram settings |
 | `slack_settings` | `object` | no | — | — | Slack settings |
 | `notification_enabled_channels` | `array` | no | — | — | List of enabled channels for notifications |
-| `notification_settings` | `object` | no | — | — | Channel lists where notifications for specified events should be sent |
+| `notification_settings` | `object` | no | — | — | Channel lists per event. Read and merge the current settings before sending. Use an empty list to disable an event. |
 | `ui_version` | `integer` | no | `1`, `2` | — | 1 - old ui. 2 - new ui |
+
+**Nested schemas** (unknown extension fields are preserved)
+
+| Field / variant | Type | Required | Description / constraints |
+|---|---|---|---|
+| `notification_settings.meet_transcription_ready` | array | no | Channels for meeting transcription notifications. |
+| `notification_settings.meet_recording_ready` | array | no | Channels for meeting recording notifications. |
 
 **Examples**
 
@@ -3968,6 +3981,8 @@ space-template-checklists
 | Argument | Type | Required | Enum | Constraints | Description |
 |---|---|---|---|---|---|
 | `space_uid` | `string` | yes | — | — | Space UID. |
+| `limit` | `integer` | no | — | minimum=1, maximum=100 | Max results |
+| `offset` | `integer` | no | — | minimum=0 | Pagination offset |
 
 **Examples**
 
@@ -4394,7 +4409,7 @@ _No tool-specific arguments._
 |---|---|
 | CLI command | `kaiten blockers list` |
 | MCP alias | `kaiten_list_card_blockers` |
-| Description | List all blockers on a card. |
+| Description | List blockers on a card. |
 | Method | `GET` |
 | Mutation | `no` |
 | Allowed in read-only mode | `yes` |
@@ -4411,6 +4426,9 @@ _No tool-specific arguments._
 
 | Argument | Type | Required | Enum | Constraints | Description |
 |---|---|---|---|---|---|
+| `broken_api` | `boolean` | no | — | — | Use user UUIDs instead of numeric IDs for user custom properties. |
+| `limit` | `integer` | no | — | minimum=1, maximum=100 | Max results |
+| `offset` | `integer` | no | — | minimum=0 | Pagination offset |
 | `card_id` | `integer` | yes | — | — | ID of the card whose blockers to list. |
 
 **Examples**
@@ -4488,7 +4506,10 @@ _No tool-specific arguments._
 
 **Arguments**
 
-_No tool-specific arguments._
+| Argument | Type | Required | Enum | Constraints | Description |
+|---|---|---|---|---|---|
+| `limit` | `integer` | no | — | minimum=1, maximum=100 | Max results |
+| `offset` | `integer` | no | — | minimum=0 | Pagination offset |
 
 **Examples**
 
@@ -4632,6 +4653,7 @@ planned-relations
 
 | Argument | Type | Required | Enum | Constraints | Description |
 |---|---|---|---|---|---|
+| `broken_api` | `boolean` | no | — | — | Use user UUIDs instead of numeric IDs for user custom properties. |
 | `card_id` | `integer` | yes | — | — | ID of the parent card. |
 | `limit` | `integer` | no | — | minimum=1, maximum=100 | Max results (default 50, max 100). |
 | `offset` | `integer` | no | — | minimum=0 | Pagination offset. |
@@ -4831,7 +4853,7 @@ planned-relations
 |---|---|---|---|---|---|
 | `card_id` | `integer` | yes | — | — | ID of the source (predecessor) card. |
 | `target_card_id` | `integer` | yes | — | — | ID of the target (successor) card. |
-| `type` | `string` | no | `end-start` | — | Relation type. Defaults to 'end-start'. |
+| `type` | `string` | no | `end-start`, `start-start`, `end-end`, `start-end` | — | Relation type linking predecessor and successor dates. |
 
 **Examples**
 
@@ -4889,7 +4911,7 @@ planned-relations
 |---|---|
 | CLI command | `kaiten planned-relations update` |
 | MCP alias | `kaiten_update_planned_relation` |
-| Description | Update the lag/lead gap of a planned relation between two cards. |
+| Description | Update the type or gap of a planned relation between two cards. |
 | Method | `PATCH` |
 | Mutation | `yes` |
 | Allowed in read-only mode | `no` |
@@ -4908,8 +4930,9 @@ planned-relations
 |---|---|---|---|---|---|
 | `card_id` | `integer` | yes | — | — | ID of the source (predecessor) card. |
 | `target_card_id` | `integer` | yes | — | — | ID of the target (successor) card. |
-| `gap` | `integer|null` | yes | — | — | Distance between cards (-1000..1000). Positive = lag, negative = lead. null to clear. |
-| `gap_type` | `string|null` | yes | `hours`, `days` | — | Unit of the gap: 'hours', 'days', or null to clear. |
+| `type` | `string` | no | `end-start`, `start-start`, `end-end`, `start-end` | — | Relation type linking predecessor and successor dates. |
+| `gap` | `integer|null` | no | — | minimum=-1000, maximum=1000 | Distance between cards (-1000..1000). Positive = lag, negative = lead. null to clear. |
+| `gap_type` | `string|null` | no | `hours`, `days` | — | Unit of the gap: 'hours', 'days', or null to clear. |
 
 **Examples**
 
@@ -7924,6 +7947,7 @@ custom-directory-records.cards
 | `payload` | `object` | no | — | — | Extra JSON body fields from the Kaiten API docs. Merged into the request body. |
 | `multi_select` | `boolean` | no | — | — | When enabled, directory records can store multiple values per field |
 | `allow_editing` | `boolean` | no | — | — | When enabled, directory records can be edited from cards without custom properties permission |
+| `expected_field_ids` | `array` | no | — | — | Previously read field UUIDs to compare when replacing the field list. |
 | `fields` | `array` | no | — | — | Full fields list. Fields omitted from this array are soft-deleted (condition=removed). |
 
 **Nested schemas** (unknown extension fields are preserved)
@@ -8423,7 +8447,7 @@ custom-directory-records.cards
 | `include_values` | `boolean` | no | — | — | Legacy: include values array |
 | `include_author` | `boolean` | no | — | — | Include author user object |
 | `conditions` | `array` | no | — | — | Filter by condition values: active \| inactive \| removed |
-| `filters` | `object` | no | — | — | Advanced field-based filters (JSON) |
+| `filters` | `array|object` | no | — | — | JSON array of field filters with fieldId, fieldType, comparison and an optional value. Objects use the legacy JSON encoding. |
 | `filter_operator` | `string` | no | `and`, `or` | — | Boolean operator for filters (default: and) |
 | `limit` | `integer` | no | — | — | Max results, capped by Kaiten at 100. |
 | `offset` | `integer` | no | — | — | Pagination offset. |
@@ -9074,7 +9098,8 @@ custom-properties.tree-entities
 | Argument | Type | Required | Enum | Constraints | Description |
 |---|---|---|---|---|---|
 | `name` | `string` | no | — | — | Property name (1-255 chars) |
-| `type` | `string` | no | `string`, `number`, `date`, `email`, `checkbox`, `select`, `formula`, `url`, `collective_score`, `vote`, `collective_vote`, `catalog`, `phone`, `user`, `attachment` | — | Property type |
+| `type` | `string` | no | `string`, `number`, `date`, `email`, `checkbox`, `select`, `formula`, `url`, `collective_score`, `vote`, `collective_vote`, `catalog`, `phone`, `user`, `attachment`, `directory` | — | Property type |
+| `directory_id` | `string` | no | — | — | Existing directory UUID for a directory property. |
 | `show_on_facade` | `boolean` | no | — | — | Show on card facade |
 | `multi_select` | `boolean|null` | no | — | — | Enable multi-select |
 | `colorful` | `boolean|null` | no | — | — | Enable colors for select values |
@@ -10020,12 +10045,12 @@ documents
 
 | Argument | Type | Required | Enum | Constraints | Description |
 |---|---|---|---|---|---|
-| `schema_id` | `integer` | yes | — | — | Document schema ID. |
+| `schema_id` | `integer|string` | yes | — | — | Document schema version, such as v28 or latest. |
 | `format` | `string` | no | — | — | Response format. Default: draft-06. |
 
 **Examples**
 
-- Get a document data schema.: `kaiten --json document-schemas get --schema-id 1`
+- Get a document data schema.: `kaiten --json document-schemas get --schema-id latest`
 
 **Notes**
 
@@ -10241,6 +10266,7 @@ documents
 | `title` | `string` | no | — | — | New document title |
 | `text` | `string` | no | — | — | Markdown content converted to ProseMirror. |
 | `data` | `object` | no | — | — | Raw ProseMirror JSON. |
+| `schema_version` | `string` | no | — | — | Explicit ProseMirror schema version for the full API data payload. |
 | `parent_entity_uid` | `string|null` | no | — | — | New parent group UID |
 | `sort_order` | `integer|number` | no | — | — | Sort order |
 | `key` | `string|null` | no | — | — | Unique key identifier |
@@ -10983,7 +11009,7 @@ dashboards
 - Only the owner can change title/publicity or delete a dashboard; editors can change layout/filter and manage users/widgets, while viewers have read access.
 
 <a id="module-iterations"></a>
-## Iterations (`iterations`) — 9 commands
+## Iterations (`iterations`) — 10 commands
 
 Beta iterations, iteration cards and card history.
 
@@ -10996,6 +11022,7 @@ iteration-cards
   add
   list
   remove
+  remove-batch
 iterations
   create
   delete
@@ -11051,7 +11078,7 @@ iterations
 |---|---|
 | CLI command | `kaiten iteration-cards add` |
 | MCP alias | `kaiten_add_iteration_card` |
-| Description | Add an active card from the space primary boards to an iteration. |
+| Description | Add active cards from the space primary boards to an iteration. |
 | Method | `POST` |
 | Mutation | `yes` |
 | Allowed in read-only mode | `no` |
@@ -11070,7 +11097,15 @@ iterations
 |---|---|---|---|---|---|
 | `space_uid` | `string` | yes | — | — | Space UUID. |
 | `iteration_id` | `string` | yes | — | — | Iteration UUID. |
-| `card_uid` | `string` | yes | — | — | Card UUID. |
+| `card_uid` | `string` | no | — | — | Card UUID. |
+| `card_uids` | `array` | no | — | minItems=1, maxItems=500 | JSON array of 1 to 500 unique card UUIDs. |
+
+**Nested schemas** (unknown extension fields are preserved)
+
+| Field / variant | Type | Required | Description / constraints |
+|---|---|---|---|
+| `<oneOf[0]>` | unknown | no | — |
+| `<oneOf[1]>` | unknown | no | — |
 
 **Examples**
 
@@ -11084,6 +11119,7 @@ iterations
 - Off hint: Use --cache-mode off only for cache debugging, privacy-sensitive reads, or high-churn polling.
 - Readwrite hint: Use --cache-mode readwrite with an explicit --cache-ttl-seconds value when a fixed TTL is required.
 - Iterations are beta and require a Kaiten tariff with the Iterations feature enabled.
+- Kaiten checks restrictions before writing. Later execution errors can leave earlier batches applied.
 - Only active cards on a primary board of the same space can be added.
 
 ### `iteration-cards.list`
@@ -11168,6 +11204,49 @@ iterations
 - Readwrite hint: Use --cache-mode readwrite with an explicit --cache-ttl-seconds value when a fixed TTL is required.
 - Iterations are beta and require a Kaiten tariff with the Iterations feature enabled.
 - Cards cannot be removed from a closed iteration.
+
+### `iteration-cards.remove-batch`
+
+| Field | Value |
+|---|---|
+| CLI command | `kaiten iteration-cards remove-batch` |
+| MCP alias | `kaiten_remove_iteration_cards` |
+| Description | Remove manually added cards from a non-closed iteration in one request. |
+| Method | `DELETE` |
+| Mutation | `yes` |
+| Allowed in read-only mode | `no` |
+| Remote side effects | `yes` |
+| Execution mode | `direct_http` |
+| Cache policy | `none` |
+| Cache strategy | `none` |
+| Path template | `/spaces/{space_uid}/iterations/{iteration_id}/cards` |
+| Compact | `no` |
+| Fields | `no` |
+| Heavy | `no` |
+
+**Arguments**
+
+| Argument | Type | Required | Enum | Constraints | Description |
+|---|---|---|---|---|---|
+| `space_uid` | `string` | yes | — | — | Space UUID. |
+| `iteration_id` | `string` | yes | — | — | Iteration UUID. |
+| `card_uids` | `array` | yes | — | minItems=1, maxItems=500 | JSON array of 1 to 500 unique card UUIDs. |
+
+**Examples**
+
+- Remove manually added cards from an open iteration.: `kaiten --json iteration-cards remove-batch --space-uid <space_uuid> --iteration-id <iteration_uuid> --card-uids '["0de930e7-7a0c-4300-94c7-076a0e7cfa92"]'`
+
+**Notes**
+
+- Cache guidance: This command does not use persistent cache; use it for mutations, polling, downloads, or local-only reads.
+- Cache modes: `auto`, `off`, `readwrite`, `refresh`; default/recommended: `auto`.
+- Refresh hint: No cache refresh is needed.
+- Off hint: Use --cache-mode off only for cache debugging, privacy-sensitive reads, or high-churn polling.
+- Readwrite hint: Use --cache-mode readwrite with an explicit --cache-ttl-seconds value when a fixed TTL is required.
+- Iterations are beta and require a Kaiten tariff with the Iterations feature enabled.
+- Kaiten checks restrictions before writing. Later execution errors can leave earlier batches applied.
+- Live contract: `live_not_validated`; expected statuses: —
+- Live note: The documented batch removal request is tested offline and has not been validated on a live tenant.
 
 ### `iterations.create`
 
@@ -11939,6 +12018,16 @@ workflows
 | `trigger<blocker_added>.type` | string | yes |  x-documentation-constraints: blocker_added |
 | `trigger<blocker_added>.hasToFireOnCardCreation` | boolean | no |  x-documentation-constraints: false |
 | `trigger<blocker_added>.data` | object | no | Data not need for this type |
+| `trigger<iteration_card_added>` | object | no | — |
+| `trigger<iteration_card_added>.type` | string | yes |  x-documentation-constraints: iteration_card_added |
+| `trigger<iteration_card_added>.hasToFireOnCardCreation` | boolean | no |  x-documentation-constraints: false |
+| `trigger<iteration_card_added>.data` | object | no | — |
+| `trigger<iteration_card_added>.data.source` | string | no | "manual" - card was added to the iteration manually,<br> "board" - card got into the iteration from a board.<br>If absent, any source matches, including unfinished cards an iteration finish moves to the next iteration Values: ['manual', 'board'] x-documentation-constraints: ['manual', 'board'] |
+| `trigger<iteration_card_removed>` | object | no | — |
+| `trigger<iteration_card_removed>.type` | string | yes |  x-documentation-constraints: iteration_card_removed |
+| `trigger<iteration_card_removed>.hasToFireOnCardCreation` | boolean | no |  x-documentation-constraints: false |
+| `trigger<iteration_card_removed>.data` | object | no | — |
+| `trigger<iteration_card_removed>.data.manual_only` | boolean | no | If true, fires only when the card is explicitly removed from the iteration, not when it is displaced into another iteration, archived, deleted, moved out of the space or removed as a board-derived membership |
 | `trigger<due_date_on_date>` | object | no | — |
 | `trigger<due_date_on_date>.type` | string | yes |  x-documentation-constraints: due_date_on_date |
 | `trigger<due_date_on_date>.data` | object | yes | Data needed for this type |
@@ -11967,7 +12056,32 @@ workflows
 | `trigger<custom_property_date_on_date>.data.exact_time` | string | no | for variants: <br> "time_left_before_date",<br> "time_passed_after_date"<br> "date_day_came".<br>Set if you need exact time. Example: Example: "21:00" |
 | `trigger<custom_property_date_on_date>.data.propertyId` | integer | yes | Property id |
 | `trigger<custom_property_date_on_date>.data.offset_unit` | string | no | Unit spelling used by the official date automation request example. Values: ['hour', 'day'] x-documentation-constraints: ['hour', 'day'] |
+| `trigger<iteration_start_date_on_date>` | object | no | — |
+| `trigger<iteration_start_date_on_date>.type` | string | yes |  x-documentation-constraints: iteration_start_date_on_date |
+| `trigger<iteration_start_date_on_date>.data` | object | yes | Data needed for this type |
+| `trigger<iteration_start_date_on_date>.data.timezone` | string | yes |  Example: "UTC"  |
+| `trigger<iteration_start_date_on_date>.data.variant` | string | yes | "date_moment_came" - the date has come,<br> "date_day_came" - the day of date has come,<br> "time_left_before_date" - left before the date,<br> "time_passed_after_date" - After the date has passed Values: ['date_moment_came', 'date_day_came', 'time_left_before_date', 'time_passed_after_date'] x-documentation-constraints: ['date_moment_came', 'date_day_came', 'time_left_before_date', 'time_passed_after_date'] |
+| `trigger<iteration_start_date_on_date>.data.offset` | number | no | define deviation from date |
+| `trigger<iteration_start_date_on_date>.data.offset_units` | string | no | define deviation units Values: ['hour', 'day'] x-documentation-constraints: ['hour', 'day'] |
+| `trigger<iteration_start_date_on_date>.data.exact_time` | string | no | for variants: <br> "time_left_before_date",<br> "time_passed_after_date"<br> "date_day_came".<br>Set if you need exact time. Example: "21:00" |
+| `trigger<iteration_start_date_on_date>.data.offset_unit` | string | no | Unit spelling used by the official date automation request example. Values: ['hour', 'day'] x-documentation-constraints: ['hour', 'day'] |
+| `trigger<iteration_finish_date_on_date>` | object | no | — |
+| `trigger<iteration_finish_date_on_date>.type` | string | yes |  x-documentation-constraints: iteration_finish_date_on_date |
+| `trigger<iteration_finish_date_on_date>.data` | object | yes | Data needed for this type |
+| `trigger<iteration_finish_date_on_date>.data.timezone` | string | yes |  Example: "UTC"  |
+| `trigger<iteration_finish_date_on_date>.data.variant` | string | yes | "date_moment_came" - the date has come,<br> "date_day_came" - the day of date has come,<br> "time_left_before_date" - left before the date,<br> "time_passed_after_date" - After the date has passed Values: ['date_moment_came', 'date_day_came', 'time_left_before_date', 'time_passed_after_date'] x-documentation-constraints: ['date_moment_came', 'date_day_came', 'time_left_before_date', 'time_passed_after_date'] |
+| `trigger<iteration_finish_date_on_date>.data.offset` | number | no | define deviation from date |
+| `trigger<iteration_finish_date_on_date>.data.offset_units` | string | no | define deviation units Values: ['hour', 'day'] x-documentation-constraints: ['hour', 'day'] |
+| `trigger<iteration_finish_date_on_date>.data.exact_time` | string | no | for variants: <br> "time_left_before_date",<br> "time_passed_after_date"<br> "date_day_came".<br>Set if you need exact time. Example: "21:00" |
+| `trigger<iteration_finish_date_on_date>.data.offset_unit` | string | no | Unit spelling used by the official date automation request example. Values: ['hour', 'day'] x-documentation-constraints: ['hour', 'day'] |
 | `actions[]` | object | no | — |
+| `actions[]<request_ai_agent>` | object | no | Request an AI agent |
+| `actions[]<request_ai_agent>.type` | string | yes | Requires AI agents to be enabled for the company. x-documentation-constraints: request_ai_agent |
+| `actions[]<request_ai_agent>.created` | string | no | Action creation timestamp. x-documentation-constraints: ISO 8601 |
+| `actions[]<request_ai_agent>.data` | object | yes | AI invocation settings. |
+| `actions[]<request_ai_agent>.data.aiAgentId` | string | yes | Active AI agent in the current company. x-documentation-constraints: UUID |
+| `actions[]<request_ai_agent>.data.prompt` | string | yes | Instruction for the AI agent. x-documentation-constraints: Nonempty after trimming |
+| `actions[]<request_ai_agent>.data.maxTotalTokens` | integer | no | The minimum is configured for the installation (48000 by default) and must match the agent reserves. Total input and output LLM token budget for one run, including tools, summarization and delegated agents. Defaults to 1000000, including existing actions without this field. Null is not allowed. Reaching the limit ends the run with a partial result; completed changes remain. Summarization may exceed the limit by the cost of one summary call. x-documentation-constraints: 48000–2147483647 by default; the installation may configure a different minimum |
 | `actions[]<add_assignee>` | object | no | Make responsible |
 | `actions[]<add_assignee>.type` | string | yes |  x-documentation-constraints: add_assignee |
 | `actions[]<add_assignee>.created` | string | no |  Created timestamp .ISO 8601 format |
@@ -12027,10 +12141,10 @@ workflows
 | `actions[]<add_child_card>.created` | string | no |  Created timestamp .ISO 8601 format |
 | `actions[]<add_child_card>.data` | object | yes | Data needed for this type |
 | `actions[]<add_child_card>.data.title` | string | yes | Card title |
-| `actions[]<add_child_card>.data.spaceId` | integer\|null | no | New card space. null - create on parent card path |
-| `actions[]<add_child_card>.data.columnId` | integer\|null | no | New card column.  null - create on parent card path |
-| `actions[]<add_child_card>.data.boardId` | integer\|null | no | New card board.  null - create on parent card path |
-| `actions[]<add_child_card>.data.laneId` | integer\|null | no | New card lane.  null - create on parent card path |
+| `actions[]<add_child_card>.data.spaceId` | integer | no | New card space. Omit this field when creating on the parent card path; null is not accepted |
+| `actions[]<add_child_card>.data.columnId` | integer\|null | no | New card column. Used when boardId, columnId and laneId are all set; otherwise the parent card path is used |
+| `actions[]<add_child_card>.data.boardId` | integer\|null | no | New card board. Used when boardId, columnId and laneId are all set; otherwise the parent card path is used |
+| `actions[]<add_child_card>.data.laneId` | integer\|null | no | New card lane. Used when boardId, columnId and laneId are all set; otherwise the parent card path is used |
 | `actions[]<add_child_card>.data.parentFields` | array | no | Inherit card fields. Variants:<br> members - card members,<br> external_links - card external links,<br> due_date - card due date,<br> type - card type,<br> size - card size,<br> description - card description,<br> tags - card tags,<br> files - card files<br> responsible - card responsible,<br> timeline - card timeline<br> estimate_workload - card workload<br> properties - inherit all card custom properties,<br>  customProperty_{custom_property_id} - custom property . Example: customProperty_97" x-documentation-constraints: ['members', 'external_links', 'due_date', 'type', 'size', 'description', 'tags', 'files', 'responsible', 'timeline', 'estimate_workload', 'properties', 'customProperty_{custom_property_id}'] |
 | `actions[]<add_child_card>.data.typeId` | integer | no | Add type |
 | `actions[]<add_child_card>.data.size` | string | no | Add size |
@@ -12056,11 +12170,14 @@ workflows
 | `actions[]<add_child_card>.data.membersData.userIds` | array | no | User ids to add |
 | `actions[]<add_child_card>.data.description` | string | no | Add card description x-documentation-constraints: maxLength": 32768 |
 | `actions[]<add_child_card>.data.responsibleData` | object | no | Add card responsible |
-| `actions[]<add_child_card>.data.responsibleData.variant` | string | yes | updater - add event author as responsible<br> select_user - add selected user<br> card_owner_related - inherit card responsible<br> random_space_user - add random space user as responsible,<br> random_user_from_list - add random user from list Values: ['updater', 'select_user', 'card_owner_related', ' random_space_user', 'random_user_from_list'] x-documentation-constraints: ['updater', 'select_user', 'card_owner_related', ' random_space_user', 'random_user_from_list'] |
+| `actions[]<add_child_card>.data.responsibleData.variant` | string | yes | updater - add event author as responsible<br> select_user - add selected user<br> card_owner_related - assign the source card creator as responsible; to copy the source card responsible, include "responsible" in parentFields and omit responsibleData<br> random_space_user - add random space user as responsible,<br> random_user_from_list - add random user from list Values: ['updater', 'select_user', 'card_owner_related', ' random_space_user', 'random_user_from_list'] x-documentation-constraints: ['updater', 'select_user', 'card_owner_related', ' random_space_user', 'random_user_from_list'] |
 | `actions[]<add_child_card>.data.responsibleData.userIds` | array | no | User id to choose from  |
 | `actions[]<add_child_card>.data.responsibleData.userId` | integer | no | User id to add |
+| `actions[]<add_child_card>.data.ownerData` | object | no | Set the owner of the created card. Without ownerData, or if the chosen user has no access to the board of the created card when the action runs, the owner is the event author |
+| `actions[]<add_child_card>.data.ownerData.variant` | string | yes | select_user - set the selected user as owner<br> card_owner_related - set the source card owner as owner<br> updater - set the event author as owner Values: ['select_user', 'card_owner_related', 'updater'] x-documentation-constraints: ['select_user', 'card_owner_related', 'updater'] |
+| `actions[]<add_child_card>.data.ownerData.userId` | integer | no | Id of a user who can read cards in the space |
 | `actions[]<add_child_card>.data.workload` | number\|null | no | Set workload |
-| `actions[]<add_child_card>.data.linksData` | object | no | Add external links. Object keys must be uuid x-documentation-constraints: no |
+| `actions[]<add_child_card>.data.linksData` | object | no | Add external links. Object keys must be uuid |
 | `actions[]<add_child_card>.data.linksData[key matching ^[0-9a-fA-F-]{36}$]` | object | no | Link data |
 | `actions[]<add_child_card>.data.linksData[key matching ^[0-9a-fA-F-]{36}$].url` | string | yes | Link url x-documentation-constraints: url format |
 | `actions[]<add_child_card>.data.linksData[key matching ^[0-9a-fA-F-]{36}$].uid` | string | yes | Link uid |
@@ -12083,10 +12200,10 @@ workflows
 | `actions[]<add_parent_card>.created` | string | no |  Created timestamp .ISO 8601 format |
 | `actions[]<add_parent_card>.data` | object | yes | Data needed for this type |
 | `actions[]<add_parent_card>.data.title` | string | yes | Card title |
-| `actions[]<add_parent_card>.data.spaceId` | integer\|null | no | New card space. null - create on child card path |
-| `actions[]<add_parent_card>.data.columnId` | integer\|null | no | New card column.  null - create on child card path |
-| `actions[]<add_parent_card>.data.boardId` | integer\|null | no | New card board.  null - create on child card path |
-| `actions[]<add_parent_card>.data.laneId` | integer\|null | no | New card lane.  null - create on child card path |
+| `actions[]<add_parent_card>.data.spaceId` | integer | no | New card space. Omit this field when creating on the child card path; null is not accepted |
+| `actions[]<add_parent_card>.data.columnId` | integer\|null | no | New card column. Used when boardId, columnId and laneId are all set; otherwise the child card path is used |
+| `actions[]<add_parent_card>.data.boardId` | integer\|null | no | New card board. Used when boardId, columnId and laneId are all set; otherwise the child card path is used |
+| `actions[]<add_parent_card>.data.laneId` | integer\|null | no | New card lane. Used when boardId, columnId and laneId are all set; otherwise the child card path is used |
 | `actions[]<add_parent_card>.data.parentFields` | array | no | Inherit card fields. Variants:<br> members - card members,<br> external_links - card external links,<br> due_date - card due date,<br> type - card type,<br> size - card size,<br> description - card description,<br> tags - card tags,<br> files - card files<br> responsible - card responsible,<br> timeline - card timeline<br> estimate_workload - card workload<br> properties - inherit all card custom properties,<br>  customProperty_{custom_property_id} - custom property . Example: customProperty_97" x-documentation-constraints: ['members', 'external_links', 'due_date', 'type', 'size', 'description', 'tags', 'files', 'responsible', 'timeline', 'estimate_workload', 'properties', 'customProperty_{custom_property_id}'] |
 | `actions[]<add_parent_card>.data.typeId` | integer | no | Add type |
 | `actions[]<add_parent_card>.data.size` | string | no | Add size |
@@ -12112,11 +12229,14 @@ workflows
 | `actions[]<add_parent_card>.data.membersData.userIds` | array | no | User ids to add |
 | `actions[]<add_parent_card>.data.description` | string | no | Add card description x-documentation-constraints: maxLength": 32768 |
 | `actions[]<add_parent_card>.data.responsibleData` | object | no | Add card responsible |
-| `actions[]<add_parent_card>.data.responsibleData.variant` | string | yes | updater - add event author as responsible<br> select_user - add selected user<br> card_owner_related - inherit card responsible<br> random_space_user - add random space user as responsible,<br> random_user_from_list - add random user from list Values: ['updater', 'select_user', 'card_owner_related', ' random_space_user', 'random_user_from_list'] x-documentation-constraints: ['updater', 'select_user', 'card_owner_related', ' random_space_user', 'random_user_from_list'] |
+| `actions[]<add_parent_card>.data.responsibleData.variant` | string | yes | updater - add event author as responsible<br> select_user - add selected user<br> card_owner_related - assign the source card creator as responsible; to copy the source card responsible, include "responsible" in parentFields and omit responsibleData<br> random_space_user - add random space user as responsible,<br> random_user_from_list - add random user from list Values: ['updater', 'select_user', 'card_owner_related', ' random_space_user', 'random_user_from_list'] x-documentation-constraints: ['updater', 'select_user', 'card_owner_related', ' random_space_user', 'random_user_from_list'] |
 | `actions[]<add_parent_card>.data.responsibleData.userIds` | array | no | User id to choose from  |
 | `actions[]<add_parent_card>.data.responsibleData.userId` | integer | no | User id to add |
+| `actions[]<add_parent_card>.data.ownerData` | object | no | Set the owner of the created card. Without ownerData, or if the chosen user has no access to the board of the created card when the action runs, the owner is the event author |
+| `actions[]<add_parent_card>.data.ownerData.variant` | string | yes | select_user - set the selected user as owner<br> card_owner_related - set the source card owner as owner<br> updater - set the event author as owner Values: ['select_user', 'card_owner_related', 'updater'] x-documentation-constraints: ['select_user', 'card_owner_related', 'updater'] |
+| `actions[]<add_parent_card>.data.ownerData.userId` | integer | no | Id of a user who can read cards in the space |
 | `actions[]<add_parent_card>.data.workload` | number\|null | no | Set workload |
-| `actions[]<add_parent_card>.data.linksData` | object | no | Add external links. Object keys must be uuid x-documentation-constraints: no |
+| `actions[]<add_parent_card>.data.linksData` | object | no | Add external links. Object keys must be uuid |
 | `actions[]<add_parent_card>.data.linksData[key matching ^[0-9a-fA-F-]{36}$]` | object | no | Link data |
 | `actions[]<add_parent_card>.data.linksData[key matching ^[0-9a-fA-F-]{36}$].url` | string | yes | Link url x-documentation-constraints: url format |
 | `actions[]<add_parent_card>.data.linksData[key matching ^[0-9a-fA-F-]{36}$].uid` | string | yes | Link uid |
@@ -12150,6 +12270,11 @@ workflows
 | `actions[]<change_asap>.created` | string | no |  Created timestamp .ISO 8601 format |
 | `actions[]<change_asap>.data` | object | yes | Data needed for this type |
 | `actions[]<change_asap>.data.asap` | boolean | yes | Asap flag |
+| `actions[]<change_planned_dates_recalculation_protection>` | object | no | Enable or disable planned date protection from dependencies |
+| `actions[]<change_planned_dates_recalculation_protection>.type` | string | yes | Protects the card on which the automation runs from date shifts caused by Timeline dependencies. For example, keep agreed dates after work starts, even if a predecessor is postponed. Available for event, date and button automations. x-documentation-constraints: change_planned_dates_recalculation_protection |
+| `actions[]<change_planned_dates_recalculation_protection>.created` | string | no | Created timestamp. ISO 8601 format. |
+| `actions[]<change_planned_dates_recalculation_protection>.data` | object | yes | Requires the Resource Planning feature, user access to the module and automation management permissions. Skipped if the feature is disabled at execution time. |
+| `actions[]<change_planned_dates_recalculation_protection>.data.ignore_planned_dates_recalculation` | boolean | yes | true protects planned_start and planned_end from automatic and manual recalculation by Timeline dependencies; false removes this protection. Changing the flag does not recalculate dates. Direct date edits remain allowed. Completed cards remain protected from automatic relation recalculation. x-documentation-constraints: true or false |
 | `actions[]<add_user_groups>` | object | no | Add user groups in card |
 | `actions[]<add_user_groups>.type` | string | yes |  x-documentation-constraints: add_user_groups |
 | `actions[]<add_user_groups>.created` | string | no |  Created timestamp .ISO 8601 format |
@@ -12249,6 +12374,82 @@ workflows
 | `actions[]<change_service>.created` | string | no |  Created timestamp .ISO 8601 format |
 | `actions[]<change_service>.data` | object | yes | Data needed for this type |
 | `actions[]<change_service>.data.serviceId` | integer | yes | New service id |
+| `actions[]<create_card>` | object | no | Create card |
+| `actions[]<create_card>.type` | string | yes |  x-documentation-constraints: create_card |
+| `actions[]<create_card>.created` | string | no |  Created timestamp .ISO 8601 format |
+| `actions[]<create_card>.data` | object | yes | Creates a card without an automatic parent-child relationship. The Relationships feature is not required. Explicit links and field copying are supported. |
+| `actions[]<create_card>.data.title` | string | yes | Card title |
+| `actions[]<create_card>.data.spaceId` | integer | no | New card space. Omit this field when creating on the source card path; null is not accepted |
+| `actions[]<create_card>.data.columnId` | integer\|null | no | New card column. Used when boardId, columnId and laneId are all set; otherwise the source card path is used |
+| `actions[]<create_card>.data.boardId` | integer\|null | no | New card board. Used when boardId, columnId and laneId are all set; otherwise the source card path is used |
+| `actions[]<create_card>.data.laneId` | integer\|null | no | New card lane. Used when boardId, columnId and laneId are all set; otherwise the source card path is used |
+| `actions[]<create_card>.data.parentFields` | array | no | Copy fields from the source card (the API name remains parentFields). Inherit card fields. Variants:<br> members - card members,<br> external_links - card external links,<br> due_date - card due date,<br> type - card type,<br> size - card size,<br> description - card description,<br> tags - card tags,<br> files - card files<br> responsible - card responsible,<br> timeline - card timeline<br> estimate_workload - card workload<br> properties - inherit all card custom properties,<br>  customProperty_{custom_property_id} - custom property . Example: customProperty_97" x-documentation-constraints: ['members', 'external_links', 'due_date', 'type', 'size', 'description', 'tags', 'files', 'responsible', 'timeline', 'estimate_workload', 'properties', 'customProperty_{custom_property_id}'] |
+| `actions[]<create_card>.data.typeId` | integer | no | Add type |
+| `actions[]<create_card>.data.size` | string | no | Add size |
+| `actions[]<create_card>.data.dueDate` | object | no | Add due date |
+| `actions[]<create_card>.data.dueDate.apply_date_mode` | integer | yes | 1 - relative time, 2 -exact time Values: [1, 2] x-documentation-constraints: [1, 2] |
+| `actions[]<create_card>.data.dueDate.relative_days_offset` | number | no | Offset days after event |
+| `actions[]<create_card>.data.dueDate.relative_hours_offset` | number | no | Offset hours after event |
+| `actions[]<create_card>.data.dueDate.relative_minutes_offset` | number | no | Offset minutes after event |
+| `actions[]<create_card>.data.dueDate.offset_unit` | string | no | Relative offset unit Values: ['days', 'hours', 'minutes'] |
+| `actions[]<create_card>.data.dueDate.asap` | boolean | no | Asap flag |
+| `actions[]<create_card>.data.dueDate.due_date_remind_at` | string | no | For exact time. Reminder date. ISO 8601 format |
+| `actions[]<create_card>.data.dueDate.due_date_time_present` | boolean | no | For both modes. Set true if need to set time |
+| `actions[]<create_card>.data.dueDate.due_date` | string | no | Due date. ISO 8601 format |
+| `actions[]<create_card>.data.dueDate.expires_later` | boolean | no | Expires later flag |
+| `actions[]<create_card>.data.dueDate.hours` | integer | no | Work only with due_date_time_present set to true |
+| `actions[]<create_card>.data.dueDate.minutes` | integer | no | Work only with due_date_time_present set to true |
+| `actions[]<create_card>.data.dueDate.reminder_value` | integer | no | Relative reminder value. <br> Work only with "reminder_unit" |
+| `actions[]<create_card>.data.dueDate.reminder_unit` | string | no | Relative reminder offset units. <br> Work only with "reminder_value" Values: ['days, hours', 'minutes'] x-documentation-constraints: ['days, hours', 'minutes'] |
+| `actions[]<create_card>.data.timezone` | string | no | Timezone. Work with "due_date" Example: "America/Boa_Vista" |
+| `actions[]<create_card>.data.tagNames` | array | no | Add tags |
+| `actions[]<create_card>.data.membersData` | object | no | Add members |
+| `actions[]<create_card>.data.membersData.variant` | string | yes | updater - add event author as member<br> select_user - add selected users Values: ['updater', 'select_user'] x-documentation-constraints: ['updater', 'select_user'] |
+| `actions[]<create_card>.data.membersData.userIds` | array | no | User ids to add |
+| `actions[]<create_card>.data.description` | string | no | Add card description x-documentation-constraints: maxLength": 32768 |
+| `actions[]<create_card>.data.responsibleData` | object | no | Add card responsible |
+| `actions[]<create_card>.data.responsibleData.variant` | string | yes | updater - add event author as responsible<br> select_user - add selected user<br> card_owner_related - assign the source card creator as responsible; to copy the source card responsible, include "responsible" in parentFields and omit responsibleData<br> random_space_user - add random space user as responsible,<br> random_user_from_list - add random user from list Values: ['updater', 'select_user', 'card_owner_related', 'random_space_user', 'random_user_from_list'] x-documentation-constraints: ['updater', 'select_user', 'card_owner_related', 'random_space_user', 'random_user_from_list'] |
+| `actions[]<create_card>.data.responsibleData.userIds` | array | no | User id to choose from  |
+| `actions[]<create_card>.data.responsibleData.userId` | integer | no | User id to add |
+| `actions[]<create_card>.data.ownerData` | object | no | Set the owner of the created card. Without ownerData, or if the chosen user has no access to the board of the created card when the action runs, the owner is the event author |
+| `actions[]<create_card>.data.ownerData.variant` | string | yes | select_user - set the selected user as owner<br> card_owner_related - set the source card owner as owner<br> updater - set the event author as owner Values: ['select_user', 'card_owner_related', 'updater'] x-documentation-constraints: ['select_user', 'card_owner_related', 'updater'] |
+| `actions[]<create_card>.data.ownerData.userId` | integer | no | Id of a user who can read cards in the space |
+| `actions[]<create_card>.data.workload` | number\|null | no | Set workload |
+| `actions[]<create_card>.data.linksData` | object | no | Add external links. Object keys must be uuid |
+| `actions[]<create_card>.data.linksData[key matching ^[0-9a-fA-F-]{36}$]` | object | no | Link data |
+| `actions[]<create_card>.data.linksData[key matching ^[0-9a-fA-F-]{36}$].url` | string | yes | Link url x-documentation-constraints: url format |
+| `actions[]<create_card>.data.linksData[key matching ^[0-9a-fA-F-]{36}$].uid` | string | yes | Link uid |
+| `actions[]<create_card>.data.linksData[key matching ^[0-9a-fA-F-]{36}$].description` | string | yes | Link description maxLength: 512 x-documentation-constraints: maxLength: 512 |
+| `actions[]<create_card>.data.customProperties` | object | no | Add custom properties. Can contains several custom properties data |
+| `actions[]<create_card>.data.customProperties[key matching ^customProperty_[0-9]+$]` | object | no | "Custom property data. Format customProperty_{custom_property_id}.<br>Example: customProperty_97 |
+| `actions[]<create_card>.data.customProperties[key matching ^customProperty_[0-9]+$].id` | integer | yes | Property id |
+| `actions[]<create_card>.data.customProperties[key matching ^customProperty_[0-9]+$].value` | string\|object\|array | yes | Property value, for date type - object,<br> users type - array of user uid,<br> select type - array of select options,<br> rest - string |
+| `actions[]<create_card>.data.customProperties[key matching ^customProperty_[0-9]+$].value.apply_date_mode` | integer | yes | 1 - relative time, 2 -exact time Values: [1, 2] x-documentation-constraints: [1, 2] |
+| `actions[]<create_card>.data.customProperties[key matching ^customProperty_[0-9]+$].value.relative_days_offset` | number | no | Offset days after event |
+| `actions[]<create_card>.data.customProperties[key matching ^customProperty_[0-9]+$].value.relative_hours_offset` | number | no | Offset hours after event |
+| `actions[]<create_card>.data.customProperties[key matching ^customProperty_[0-9]+$].value.relative_minutes_offset` | number | no | Offset minutes after event |
+| `actions[]<create_card>.data.customProperties[key matching ^customProperty_[0-9]+$].value.offset_unit` | string | no | Relative offset unit Values: ['days', 'hours', 'minutes'] |
+| `actions[]<create_card>.data.customProperties[key matching ^customProperty_[0-9]+$].value.time` | string | no | Set if need to set time. Example: "20:00:00" |
+| `actions[]<create_card>.data.customProperties[key matching ^customProperty_[0-9]+$].value.timezone` | string | yes | Timezone. Example: "America/Boa_Vista" |
+| `actions[]<create_card>.data.customProperties[key matching ^customProperty_[0-9]+$].value.tzOffset` | integer | yes | Offset timezone from UTC in minutes |
+| `actions[]<create_card>.data.customProperties[key matching ^customProperty_[0-9]+$].value.date` | string | no |  Example: "2023-09-13" |
+| `actions[]<add_to_active_iteration>` | object | no | Add card to an active iteration |
+| `actions[]<add_to_active_iteration>.type` | string | yes | Requires the iterations feature. Iteration actions run asynchronously after the other actions of the rule x-documentation-constraints: add_to_active_iteration |
+| `actions[]<add_to_active_iteration>.created` | string | no |  Created timestamp .ISO 8601 format |
+| `actions[]<add_to_active_iteration>.data` | object | yes | Data needed for this type |
+| `actions[]<add_to_active_iteration>.data.iteration_id` | string\|null | no | Iteration uuid. Must be an active iteration of the same space. If the space has more than one active iteration and iteration_id is not set, the action fails at runtime (logged in the automation log) x-documentation-constraints: uuid |
+| `actions[]<add_to_planned_iteration>` | object | no | Add card to the nearest planned iteration |
+| `actions[]<add_to_planned_iteration>.type` | string | yes | Requires the iterations feature. Adds the card to the nearest planned iteration by list order. Iteration actions run asynchronously after the other actions of the rule x-documentation-constraints: add_to_planned_iteration |
+| `actions[]<add_to_planned_iteration>.created` | string | no |  Created timestamp .ISO 8601 format |
+| `actions[]<add_to_planned_iteration>.data` | object | yes | Empty object |
+| `actions[]<remove_from_iteration>` | object | no | Remove card from iteration |
+| `actions[]<remove_from_iteration>.type` | string | yes | Requires the iterations feature. Removes the card from the iteration it was manually added to. Iteration actions run asynchronously after the other actions of the rule x-documentation-constraints: remove_from_iteration |
+| `actions[]<remove_from_iteration>.created` | string | no |  Created timestamp .ISO 8601 format |
+| `actions[]<remove_from_iteration>.data` | object | yes | Empty object |
+| `actions[]<move_to_next_iteration>` | object | no | Move card to the next iteration |
+| `actions[]<move_to_next_iteration>.type` | string | yes | Requires the iterations feature. Moves the card to the next planned iteration after its current manually added iteration by list order. Iteration actions run asynchronously after the other actions of the rule x-documentation-constraints: move_to_next_iteration |
+| `actions[]<move_to_next_iteration>.created` | string | no |  Created timestamp .ISO 8601 format |
+| `actions[]<move_to_next_iteration>.data` | object | yes | Empty object |
 | `conditions.clause` | string | no |  Values: ['and', 'or'] |
 | `conditions.conditions` | array | no | — |
 | `conditions<tag>` | object | no | Checks for card tags |
@@ -12434,6 +12635,12 @@ workflows
 | `conditions<size>.data.size` | string\|number | yes | Size value (in case comparator is "has_value") |
 | `conditions<size>.data.comparator` | string | yes | Includes allowed comparator for each type |
 | `conditions<size>.data.comparisonVariant` | string | no | Comparison variant for specific comparators.<br>Required only for specific comparators |
+| `conditions<iteration>` | object | no | Checks whether the card is in an iteration of the rule's space (requires the iterations feature) |
+| `conditions<iteration>.type` | string | yes |  x-documentation-constraints: iteration |
+| `conditions<iteration>.created` | string | no |  Created timestamp .ISO 8601 format |
+| `conditions<iteration>.operator` | string | yes |  eq - is Values: ['eq'] x-documentation-constraints: ['eq'] |
+| `conditions<iteration>.data` | object | yes | Data  needed for this type |
+| `conditions<iteration>.data.state` | string | yes | "any" - card is in any iteration,<br> "active" - in an active iteration,<br> "planned" - in a planned iteration,<br> "none" - in no iteration Values: ['any', 'active', 'planned', 'none'] x-documentation-constraints: ['any', 'active', 'planned', 'none'] |
 
 **Examples**
 
@@ -12682,6 +12889,16 @@ workflows
 | `trigger<blocker_added>.type` | string | yes |  x-documentation-constraints: blocker_added |
 | `trigger<blocker_added>.hasToFireOnCardCreation` | boolean | no |  x-documentation-constraints: false |
 | `trigger<blocker_added>.data` | object | no | Data not need for this type |
+| `trigger<iteration_card_added>` | object | no | — |
+| `trigger<iteration_card_added>.type` | string | yes |  x-documentation-constraints: iteration_card_added |
+| `trigger<iteration_card_added>.hasToFireOnCardCreation` | boolean | no |  x-documentation-constraints: false |
+| `trigger<iteration_card_added>.data` | object | no | — |
+| `trigger<iteration_card_added>.data.source` | string | no | "manual" - card was added to the iteration manually,<br> "board" - card got into the iteration from a board.<br>If absent, any source matches, including unfinished cards an iteration finish moves to the next iteration Values: ['manual', 'board'] x-documentation-constraints: ['manual', 'board'] |
+| `trigger<iteration_card_removed>` | object | no | — |
+| `trigger<iteration_card_removed>.type` | string | yes |  x-documentation-constraints: iteration_card_removed |
+| `trigger<iteration_card_removed>.hasToFireOnCardCreation` | boolean | no |  x-documentation-constraints: false |
+| `trigger<iteration_card_removed>.data` | object | no | — |
+| `trigger<iteration_card_removed>.data.manual_only` | boolean | no | If true, fires only when the card is explicitly removed from the iteration, not when it is displaced into another iteration, archived, deleted, moved out of the space or removed as a board-derived membership |
 | `trigger<due_date_on_date>` | object | no | — |
 | `trigger<due_date_on_date>.type` | string | yes |  x-documentation-constraints: due_date_on_date |
 | `trigger<due_date_on_date>.data` | object | yes | Data needed for this type |
@@ -12710,7 +12927,32 @@ workflows
 | `trigger<custom_property_date_on_date>.data.exact_time` | string | no | for variants: <br> "time_left_before_date",<br> "time_passed_after_date"<br> "date_day_came".<br>Set if you need exact time. Example: Example: "21:00" |
 | `trigger<custom_property_date_on_date>.data.propertyId` | integer | yes | Property id |
 | `trigger<custom_property_date_on_date>.data.offset_unit` | string | no | Unit spelling used by the official date automation request example. Values: ['hour', 'day'] x-documentation-constraints: ['hour', 'day'] |
+| `trigger<iteration_start_date_on_date>` | object | no | — |
+| `trigger<iteration_start_date_on_date>.type` | string | yes |  x-documentation-constraints: iteration_start_date_on_date |
+| `trigger<iteration_start_date_on_date>.data` | object | yes | Data needed for this type |
+| `trigger<iteration_start_date_on_date>.data.timezone` | string | yes |  Example: "UTC"  |
+| `trigger<iteration_start_date_on_date>.data.variant` | string | yes | "date_moment_came" - the date has come,<br> "date_day_came" - the day of date has come,<br> "time_left_before_date" - left before the date,<br> "time_passed_after_date" - After the date has passed Values: ['date_moment_came', 'date_day_came', 'time_left_before_date', 'time_passed_after_date'] x-documentation-constraints: ['date_moment_came', 'date_day_came', 'time_left_before_date', 'time_passed_after_date'] |
+| `trigger<iteration_start_date_on_date>.data.offset` | number | no | define deviation from date |
+| `trigger<iteration_start_date_on_date>.data.offset_units` | string | no | define deviation units Values: ['hour', 'day'] x-documentation-constraints: ['hour', 'day'] |
+| `trigger<iteration_start_date_on_date>.data.exact_time` | string | no | for variants: <br> "time_left_before_date",<br> "time_passed_after_date"<br> "date_day_came".<br>Set if you need exact time. Example: "21:00" |
+| `trigger<iteration_start_date_on_date>.data.offset_unit` | string | no | Unit spelling used by the official date automation request example. Values: ['hour', 'day'] x-documentation-constraints: ['hour', 'day'] |
+| `trigger<iteration_finish_date_on_date>` | object | no | — |
+| `trigger<iteration_finish_date_on_date>.type` | string | yes |  x-documentation-constraints: iteration_finish_date_on_date |
+| `trigger<iteration_finish_date_on_date>.data` | object | yes | Data needed for this type |
+| `trigger<iteration_finish_date_on_date>.data.timezone` | string | yes |  Example: "UTC"  |
+| `trigger<iteration_finish_date_on_date>.data.variant` | string | yes | "date_moment_came" - the date has come,<br> "date_day_came" - the day of date has come,<br> "time_left_before_date" - left before the date,<br> "time_passed_after_date" - After the date has passed Values: ['date_moment_came', 'date_day_came', 'time_left_before_date', 'time_passed_after_date'] x-documentation-constraints: ['date_moment_came', 'date_day_came', 'time_left_before_date', 'time_passed_after_date'] |
+| `trigger<iteration_finish_date_on_date>.data.offset` | number | no | define deviation from date |
+| `trigger<iteration_finish_date_on_date>.data.offset_units` | string | no | define deviation units Values: ['hour', 'day'] x-documentation-constraints: ['hour', 'day'] |
+| `trigger<iteration_finish_date_on_date>.data.exact_time` | string | no | for variants: <br> "time_left_before_date",<br> "time_passed_after_date"<br> "date_day_came".<br>Set if you need exact time. Example: "21:00" |
+| `trigger<iteration_finish_date_on_date>.data.offset_unit` | string | no | Unit spelling used by the official date automation request example. Values: ['hour', 'day'] x-documentation-constraints: ['hour', 'day'] |
 | `actions[]` | object | no | — |
+| `actions[]<request_ai_agent>` | object | no | Request an AI agent |
+| `actions[]<request_ai_agent>.type` | string | yes | Requires AI agents to be enabled for the company. x-documentation-constraints: request_ai_agent |
+| `actions[]<request_ai_agent>.created` | string | no | Action creation timestamp. x-documentation-constraints: ISO 8601 |
+| `actions[]<request_ai_agent>.data` | object | yes | AI invocation settings. |
+| `actions[]<request_ai_agent>.data.aiAgentId` | string | yes | Active AI agent in the current company. x-documentation-constraints: UUID |
+| `actions[]<request_ai_agent>.data.prompt` | string | yes | Instruction for the AI agent. x-documentation-constraints: Nonempty after trimming |
+| `actions[]<request_ai_agent>.data.maxTotalTokens` | integer | no | The minimum is configured for the installation (48000 by default) and must match the agent reserves. Total input and output LLM token budget for one run, including tools, summarization and delegated agents. Defaults to 1000000, including existing actions without this field. Null is not allowed. Reaching the limit ends the run with a partial result; completed changes remain. Summarization may exceed the limit by the cost of one summary call. x-documentation-constraints: 48000–2147483647 by default; the installation may configure a different minimum |
 | `actions[]<add_assignee>` | object | no | Make responsible |
 | `actions[]<add_assignee>.type` | string | yes |  x-documentation-constraints: add_assignee |
 | `actions[]<add_assignee>.created` | string | no |  Created timestamp .ISO 8601 format |
@@ -12770,10 +13012,10 @@ workflows
 | `actions[]<add_child_card>.created` | string | no |  Created timestamp .ISO 8601 format |
 | `actions[]<add_child_card>.data` | object | yes | Data needed for this type |
 | `actions[]<add_child_card>.data.title` | string | yes | Card title |
-| `actions[]<add_child_card>.data.spaceId` | integer\|null | no | New card space. null - create on parent card path |
-| `actions[]<add_child_card>.data.columnId` | integer\|null | no | New card column.  null - create on parent card path |
-| `actions[]<add_child_card>.data.boardId` | integer\|null | no | New card board.  null - create on parent card path |
-| `actions[]<add_child_card>.data.laneId` | integer\|null | no | New card lane.  null - create on parent card path |
+| `actions[]<add_child_card>.data.spaceId` | integer | no | New card space. Omit this field when creating on the parent card path; null is not accepted |
+| `actions[]<add_child_card>.data.columnId` | integer\|null | no | New card column. Used when boardId, columnId and laneId are all set; otherwise the parent card path is used |
+| `actions[]<add_child_card>.data.boardId` | integer\|null | no | New card board. Used when boardId, columnId and laneId are all set; otherwise the parent card path is used |
+| `actions[]<add_child_card>.data.laneId` | integer\|null | no | New card lane. Used when boardId, columnId and laneId are all set; otherwise the parent card path is used |
 | `actions[]<add_child_card>.data.parentFields` | array | no | Inherit card fields. Variants:<br> members - card members,<br> external_links - card external links,<br> due_date - card due date,<br> type - card type,<br> size - card size,<br> description - card description,<br> tags - card tags,<br> files - card files<br> responsible - card responsible,<br> timeline - card timeline<br> estimate_workload - card workload<br> properties - inherit all card custom properties,<br>  customProperty_{custom_property_id} - custom property . Example: customProperty_97" x-documentation-constraints: ['members', 'external_links', 'due_date', 'type', 'size', 'description', 'tags', 'files', 'responsible', 'timeline', 'estimate_workload', 'properties', 'customProperty_{custom_property_id}'] |
 | `actions[]<add_child_card>.data.typeId` | integer | no | Add type |
 | `actions[]<add_child_card>.data.size` | string | no | Add size |
@@ -12799,11 +13041,14 @@ workflows
 | `actions[]<add_child_card>.data.membersData.userIds` | array | no | User ids to add |
 | `actions[]<add_child_card>.data.description` | string | no | Add card description x-documentation-constraints: maxLength": 32768 |
 | `actions[]<add_child_card>.data.responsibleData` | object | no | Add card responsible |
-| `actions[]<add_child_card>.data.responsibleData.variant` | string | yes | updater - add event author as responsible<br> select_user - add selected user<br> card_owner_related - inherit card responsible<br> random_space_user - add random space user as responsible,<br> random_user_from_list - add random user from list Values: ['updater', 'select_user', 'card_owner_related', ' random_space_user', 'random_user_from_list'] x-documentation-constraints: ['updater', 'select_user', 'card_owner_related', ' random_space_user', 'random_user_from_list'] |
+| `actions[]<add_child_card>.data.responsibleData.variant` | string | yes | updater - add event author as responsible<br> select_user - add selected user<br> card_owner_related - assign the source card creator as responsible; to copy the source card responsible, include "responsible" in parentFields and omit responsibleData<br> random_space_user - add random space user as responsible,<br> random_user_from_list - add random user from list Values: ['updater', 'select_user', 'card_owner_related', ' random_space_user', 'random_user_from_list'] x-documentation-constraints: ['updater', 'select_user', 'card_owner_related', ' random_space_user', 'random_user_from_list'] |
 | `actions[]<add_child_card>.data.responsibleData.userIds` | array | no | User id to choose from  |
 | `actions[]<add_child_card>.data.responsibleData.userId` | integer | no | User id to add |
+| `actions[]<add_child_card>.data.ownerData` | object | no | Set the owner of the created card. Without ownerData, or if the chosen user has no access to the board of the created card when the action runs, the owner is the event author |
+| `actions[]<add_child_card>.data.ownerData.variant` | string | yes | select_user - set the selected user as owner<br> card_owner_related - set the source card owner as owner<br> updater - set the event author as owner Values: ['select_user', 'card_owner_related', 'updater'] x-documentation-constraints: ['select_user', 'card_owner_related', 'updater'] |
+| `actions[]<add_child_card>.data.ownerData.userId` | integer | no | Id of a user who can read cards in the space |
 | `actions[]<add_child_card>.data.workload` | number\|null | no | Set workload |
-| `actions[]<add_child_card>.data.linksData` | object | no | Add external links. Object keys must be uuid x-documentation-constraints: no |
+| `actions[]<add_child_card>.data.linksData` | object | no | Add external links. Object keys must be uuid |
 | `actions[]<add_child_card>.data.linksData[key matching ^[0-9a-fA-F-]{36}$]` | object | no | Link data |
 | `actions[]<add_child_card>.data.linksData[key matching ^[0-9a-fA-F-]{36}$].url` | string | yes | Link url x-documentation-constraints: url format |
 | `actions[]<add_child_card>.data.linksData[key matching ^[0-9a-fA-F-]{36}$].uid` | string | yes | Link uid |
@@ -12826,10 +13071,10 @@ workflows
 | `actions[]<add_parent_card>.created` | string | no |  Created timestamp .ISO 8601 format |
 | `actions[]<add_parent_card>.data` | object | yes | Data needed for this type |
 | `actions[]<add_parent_card>.data.title` | string | yes | Card title |
-| `actions[]<add_parent_card>.data.spaceId` | integer\|null | no | New card space. null - create on child card path |
-| `actions[]<add_parent_card>.data.columnId` | integer\|null | no | New card column.  null - create on child card path |
-| `actions[]<add_parent_card>.data.boardId` | integer\|null | no | New card board.  null - create on child card path |
-| `actions[]<add_parent_card>.data.laneId` | integer\|null | no | New card lane.  null - create on child card path |
+| `actions[]<add_parent_card>.data.spaceId` | integer | no | New card space. Omit this field when creating on the child card path; null is not accepted |
+| `actions[]<add_parent_card>.data.columnId` | integer\|null | no | New card column. Used when boardId, columnId and laneId are all set; otherwise the child card path is used |
+| `actions[]<add_parent_card>.data.boardId` | integer\|null | no | New card board. Used when boardId, columnId and laneId are all set; otherwise the child card path is used |
+| `actions[]<add_parent_card>.data.laneId` | integer\|null | no | New card lane. Used when boardId, columnId and laneId are all set; otherwise the child card path is used |
 | `actions[]<add_parent_card>.data.parentFields` | array | no | Inherit card fields. Variants:<br> members - card members,<br> external_links - card external links,<br> due_date - card due date,<br> type - card type,<br> size - card size,<br> description - card description,<br> tags - card tags,<br> files - card files<br> responsible - card responsible,<br> timeline - card timeline<br> estimate_workload - card workload<br> properties - inherit all card custom properties,<br>  customProperty_{custom_property_id} - custom property . Example: customProperty_97" x-documentation-constraints: ['members', 'external_links', 'due_date', 'type', 'size', 'description', 'tags', 'files', 'responsible', 'timeline', 'estimate_workload', 'properties', 'customProperty_{custom_property_id}'] |
 | `actions[]<add_parent_card>.data.typeId` | integer | no | Add type |
 | `actions[]<add_parent_card>.data.size` | string | no | Add size |
@@ -12855,11 +13100,14 @@ workflows
 | `actions[]<add_parent_card>.data.membersData.userIds` | array | no | User ids to add |
 | `actions[]<add_parent_card>.data.description` | string | no | Add card description x-documentation-constraints: maxLength": 32768 |
 | `actions[]<add_parent_card>.data.responsibleData` | object | no | Add card responsible |
-| `actions[]<add_parent_card>.data.responsibleData.variant` | string | yes | updater - add event author as responsible<br> select_user - add selected user<br> card_owner_related - inherit card responsible<br> random_space_user - add random space user as responsible,<br> random_user_from_list - add random user from list Values: ['updater', 'select_user', 'card_owner_related', ' random_space_user', 'random_user_from_list'] x-documentation-constraints: ['updater', 'select_user', 'card_owner_related', ' random_space_user', 'random_user_from_list'] |
+| `actions[]<add_parent_card>.data.responsibleData.variant` | string | yes | updater - add event author as responsible<br> select_user - add selected user<br> card_owner_related - assign the source card creator as responsible; to copy the source card responsible, include "responsible" in parentFields and omit responsibleData<br> random_space_user - add random space user as responsible,<br> random_user_from_list - add random user from list Values: ['updater', 'select_user', 'card_owner_related', ' random_space_user', 'random_user_from_list'] x-documentation-constraints: ['updater', 'select_user', 'card_owner_related', ' random_space_user', 'random_user_from_list'] |
 | `actions[]<add_parent_card>.data.responsibleData.userIds` | array | no | User id to choose from  |
 | `actions[]<add_parent_card>.data.responsibleData.userId` | integer | no | User id to add |
+| `actions[]<add_parent_card>.data.ownerData` | object | no | Set the owner of the created card. Without ownerData, or if the chosen user has no access to the board of the created card when the action runs, the owner is the event author |
+| `actions[]<add_parent_card>.data.ownerData.variant` | string | yes | select_user - set the selected user as owner<br> card_owner_related - set the source card owner as owner<br> updater - set the event author as owner Values: ['select_user', 'card_owner_related', 'updater'] x-documentation-constraints: ['select_user', 'card_owner_related', 'updater'] |
+| `actions[]<add_parent_card>.data.ownerData.userId` | integer | no | Id of a user who can read cards in the space |
 | `actions[]<add_parent_card>.data.workload` | number\|null | no | Set workload |
-| `actions[]<add_parent_card>.data.linksData` | object | no | Add external links. Object keys must be uuid x-documentation-constraints: no |
+| `actions[]<add_parent_card>.data.linksData` | object | no | Add external links. Object keys must be uuid |
 | `actions[]<add_parent_card>.data.linksData[key matching ^[0-9a-fA-F-]{36}$]` | object | no | Link data |
 | `actions[]<add_parent_card>.data.linksData[key matching ^[0-9a-fA-F-]{36}$].url` | string | yes | Link url x-documentation-constraints: url format |
 | `actions[]<add_parent_card>.data.linksData[key matching ^[0-9a-fA-F-]{36}$].uid` | string | yes | Link uid |
@@ -12893,6 +13141,11 @@ workflows
 | `actions[]<change_asap>.created` | string | no |  Created timestamp .ISO 8601 format |
 | `actions[]<change_asap>.data` | object | yes | Data needed for this type |
 | `actions[]<change_asap>.data.asap` | boolean | yes | Asap flag |
+| `actions[]<change_planned_dates_recalculation_protection>` | object | no | Enable or disable planned date protection from dependencies |
+| `actions[]<change_planned_dates_recalculation_protection>.type` | string | yes | Protects the card on which the automation runs from date shifts caused by Timeline dependencies. For example, keep agreed dates after work starts, even if a predecessor is postponed. Available for event, date and button automations. x-documentation-constraints: change_planned_dates_recalculation_protection |
+| `actions[]<change_planned_dates_recalculation_protection>.created` | string | no | Created timestamp. ISO 8601 format. |
+| `actions[]<change_planned_dates_recalculation_protection>.data` | object | yes | Requires the Resource Planning feature, user access to the module and automation management permissions. Skipped if the feature is disabled at execution time. |
+| `actions[]<change_planned_dates_recalculation_protection>.data.ignore_planned_dates_recalculation` | boolean | yes | true protects planned_start and planned_end from automatic and manual recalculation by Timeline dependencies; false removes this protection. Changing the flag does not recalculate dates. Direct date edits remain allowed. Completed cards remain protected from automatic relation recalculation. x-documentation-constraints: true or false |
 | `actions[]<add_user_groups>` | object | no | Add user groups in card |
 | `actions[]<add_user_groups>.type` | string | yes |  x-documentation-constraints: add_user_groups |
 | `actions[]<add_user_groups>.created` | string | no |  Created timestamp .ISO 8601 format |
@@ -12992,6 +13245,82 @@ workflows
 | `actions[]<change_service>.created` | string | no |  Created timestamp .ISO 8601 format |
 | `actions[]<change_service>.data` | object | yes | Data needed for this type |
 | `actions[]<change_service>.data.serviceId` | integer | yes | New service id |
+| `actions[]<create_card>` | object | no | Create card |
+| `actions[]<create_card>.type` | string | yes |  x-documentation-constraints: create_card |
+| `actions[]<create_card>.created` | string | no |  Created timestamp .ISO 8601 format |
+| `actions[]<create_card>.data` | object | yes | Creates a card without an automatic parent-child relationship. The Relationships feature is not required. Explicit links and field copying are supported. |
+| `actions[]<create_card>.data.title` | string | yes | Card title |
+| `actions[]<create_card>.data.spaceId` | integer | no | New card space. Omit this field when creating on the source card path; null is not accepted |
+| `actions[]<create_card>.data.columnId` | integer\|null | no | New card column. Used when boardId, columnId and laneId are all set; otherwise the source card path is used |
+| `actions[]<create_card>.data.boardId` | integer\|null | no | New card board. Used when boardId, columnId and laneId are all set; otherwise the source card path is used |
+| `actions[]<create_card>.data.laneId` | integer\|null | no | New card lane. Used when boardId, columnId and laneId are all set; otherwise the source card path is used |
+| `actions[]<create_card>.data.parentFields` | array | no | Copy fields from the source card (the API name remains parentFields). Inherit card fields. Variants:<br> members - card members,<br> external_links - card external links,<br> due_date - card due date,<br> type - card type,<br> size - card size,<br> description - card description,<br> tags - card tags,<br> files - card files<br> responsible - card responsible,<br> timeline - card timeline<br> estimate_workload - card workload<br> properties - inherit all card custom properties,<br>  customProperty_{custom_property_id} - custom property . Example: customProperty_97" x-documentation-constraints: ['members', 'external_links', 'due_date', 'type', 'size', 'description', 'tags', 'files', 'responsible', 'timeline', 'estimate_workload', 'properties', 'customProperty_{custom_property_id}'] |
+| `actions[]<create_card>.data.typeId` | integer | no | Add type |
+| `actions[]<create_card>.data.size` | string | no | Add size |
+| `actions[]<create_card>.data.dueDate` | object | no | Add due date |
+| `actions[]<create_card>.data.dueDate.apply_date_mode` | integer | yes | 1 - relative time, 2 -exact time Values: [1, 2] x-documentation-constraints: [1, 2] |
+| `actions[]<create_card>.data.dueDate.relative_days_offset` | number | no | Offset days after event |
+| `actions[]<create_card>.data.dueDate.relative_hours_offset` | number | no | Offset hours after event |
+| `actions[]<create_card>.data.dueDate.relative_minutes_offset` | number | no | Offset minutes after event |
+| `actions[]<create_card>.data.dueDate.offset_unit` | string | no | Relative offset unit Values: ['days', 'hours', 'minutes'] |
+| `actions[]<create_card>.data.dueDate.asap` | boolean | no | Asap flag |
+| `actions[]<create_card>.data.dueDate.due_date_remind_at` | string | no | For exact time. Reminder date. ISO 8601 format |
+| `actions[]<create_card>.data.dueDate.due_date_time_present` | boolean | no | For both modes. Set true if need to set time |
+| `actions[]<create_card>.data.dueDate.due_date` | string | no | Due date. ISO 8601 format |
+| `actions[]<create_card>.data.dueDate.expires_later` | boolean | no | Expires later flag |
+| `actions[]<create_card>.data.dueDate.hours` | integer | no | Work only with due_date_time_present set to true |
+| `actions[]<create_card>.data.dueDate.minutes` | integer | no | Work only with due_date_time_present set to true |
+| `actions[]<create_card>.data.dueDate.reminder_value` | integer | no | Relative reminder value. <br> Work only with "reminder_unit" |
+| `actions[]<create_card>.data.dueDate.reminder_unit` | string | no | Relative reminder offset units. <br> Work only with "reminder_value" Values: ['days, hours', 'minutes'] x-documentation-constraints: ['days, hours', 'minutes'] |
+| `actions[]<create_card>.data.timezone` | string | no | Timezone. Work with "due_date" Example: "America/Boa_Vista" |
+| `actions[]<create_card>.data.tagNames` | array | no | Add tags |
+| `actions[]<create_card>.data.membersData` | object | no | Add members |
+| `actions[]<create_card>.data.membersData.variant` | string | yes | updater - add event author as member<br> select_user - add selected users Values: ['updater', 'select_user'] x-documentation-constraints: ['updater', 'select_user'] |
+| `actions[]<create_card>.data.membersData.userIds` | array | no | User ids to add |
+| `actions[]<create_card>.data.description` | string | no | Add card description x-documentation-constraints: maxLength": 32768 |
+| `actions[]<create_card>.data.responsibleData` | object | no | Add card responsible |
+| `actions[]<create_card>.data.responsibleData.variant` | string | yes | updater - add event author as responsible<br> select_user - add selected user<br> card_owner_related - assign the source card creator as responsible; to copy the source card responsible, include "responsible" in parentFields and omit responsibleData<br> random_space_user - add random space user as responsible,<br> random_user_from_list - add random user from list Values: ['updater', 'select_user', 'card_owner_related', 'random_space_user', 'random_user_from_list'] x-documentation-constraints: ['updater', 'select_user', 'card_owner_related', 'random_space_user', 'random_user_from_list'] |
+| `actions[]<create_card>.data.responsibleData.userIds` | array | no | User id to choose from  |
+| `actions[]<create_card>.data.responsibleData.userId` | integer | no | User id to add |
+| `actions[]<create_card>.data.ownerData` | object | no | Set the owner of the created card. Without ownerData, or if the chosen user has no access to the board of the created card when the action runs, the owner is the event author |
+| `actions[]<create_card>.data.ownerData.variant` | string | yes | select_user - set the selected user as owner<br> card_owner_related - set the source card owner as owner<br> updater - set the event author as owner Values: ['select_user', 'card_owner_related', 'updater'] x-documentation-constraints: ['select_user', 'card_owner_related', 'updater'] |
+| `actions[]<create_card>.data.ownerData.userId` | integer | no | Id of a user who can read cards in the space |
+| `actions[]<create_card>.data.workload` | number\|null | no | Set workload |
+| `actions[]<create_card>.data.linksData` | object | no | Add external links. Object keys must be uuid |
+| `actions[]<create_card>.data.linksData[key matching ^[0-9a-fA-F-]{36}$]` | object | no | Link data |
+| `actions[]<create_card>.data.linksData[key matching ^[0-9a-fA-F-]{36}$].url` | string | yes | Link url x-documentation-constraints: url format |
+| `actions[]<create_card>.data.linksData[key matching ^[0-9a-fA-F-]{36}$].uid` | string | yes | Link uid |
+| `actions[]<create_card>.data.linksData[key matching ^[0-9a-fA-F-]{36}$].description` | string | yes | Link description maxLength: 512 x-documentation-constraints: maxLength: 512 |
+| `actions[]<create_card>.data.customProperties` | object | no | Add custom properties. Can contains several custom properties data |
+| `actions[]<create_card>.data.customProperties[key matching ^customProperty_[0-9]+$]` | object | no | "Custom property data. Format customProperty_{custom_property_id}.<br>Example: customProperty_97 |
+| `actions[]<create_card>.data.customProperties[key matching ^customProperty_[0-9]+$].id` | integer | yes | Property id |
+| `actions[]<create_card>.data.customProperties[key matching ^customProperty_[0-9]+$].value` | string\|object\|array | yes | Property value, for date type - object,<br> users type - array of user uid,<br> select type - array of select options,<br> rest - string |
+| `actions[]<create_card>.data.customProperties[key matching ^customProperty_[0-9]+$].value.apply_date_mode` | integer | yes | 1 - relative time, 2 -exact time Values: [1, 2] x-documentation-constraints: [1, 2] |
+| `actions[]<create_card>.data.customProperties[key matching ^customProperty_[0-9]+$].value.relative_days_offset` | number | no | Offset days after event |
+| `actions[]<create_card>.data.customProperties[key matching ^customProperty_[0-9]+$].value.relative_hours_offset` | number | no | Offset hours after event |
+| `actions[]<create_card>.data.customProperties[key matching ^customProperty_[0-9]+$].value.relative_minutes_offset` | number | no | Offset minutes after event |
+| `actions[]<create_card>.data.customProperties[key matching ^customProperty_[0-9]+$].value.offset_unit` | string | no | Relative offset unit Values: ['days', 'hours', 'minutes'] |
+| `actions[]<create_card>.data.customProperties[key matching ^customProperty_[0-9]+$].value.time` | string | no | Set if need to set time. Example: "20:00:00" |
+| `actions[]<create_card>.data.customProperties[key matching ^customProperty_[0-9]+$].value.timezone` | string | yes | Timezone. Example: "America/Boa_Vista" |
+| `actions[]<create_card>.data.customProperties[key matching ^customProperty_[0-9]+$].value.tzOffset` | integer | yes | Offset timezone from UTC in minutes |
+| `actions[]<create_card>.data.customProperties[key matching ^customProperty_[0-9]+$].value.date` | string | no |  Example: "2023-09-13" |
+| `actions[]<add_to_active_iteration>` | object | no | Add card to an active iteration |
+| `actions[]<add_to_active_iteration>.type` | string | yes | Requires the iterations feature. Iteration actions run asynchronously after the other actions of the rule x-documentation-constraints: add_to_active_iteration |
+| `actions[]<add_to_active_iteration>.created` | string | no |  Created timestamp .ISO 8601 format |
+| `actions[]<add_to_active_iteration>.data` | object | yes | Data needed for this type |
+| `actions[]<add_to_active_iteration>.data.iteration_id` | string\|null | no | Iteration uuid. Must be an active iteration of the same space. If the space has more than one active iteration and iteration_id is not set, the action fails at runtime (logged in the automation log) x-documentation-constraints: uuid |
+| `actions[]<add_to_planned_iteration>` | object | no | Add card to the nearest planned iteration |
+| `actions[]<add_to_planned_iteration>.type` | string | yes | Requires the iterations feature. Adds the card to the nearest planned iteration by list order. Iteration actions run asynchronously after the other actions of the rule x-documentation-constraints: add_to_planned_iteration |
+| `actions[]<add_to_planned_iteration>.created` | string | no |  Created timestamp .ISO 8601 format |
+| `actions[]<add_to_planned_iteration>.data` | object | yes | Empty object |
+| `actions[]<remove_from_iteration>` | object | no | Remove card from iteration |
+| `actions[]<remove_from_iteration>.type` | string | yes | Requires the iterations feature. Removes the card from the iteration it was manually added to. Iteration actions run asynchronously after the other actions of the rule x-documentation-constraints: remove_from_iteration |
+| `actions[]<remove_from_iteration>.created` | string | no |  Created timestamp .ISO 8601 format |
+| `actions[]<remove_from_iteration>.data` | object | yes | Empty object |
+| `actions[]<move_to_next_iteration>` | object | no | Move card to the next iteration |
+| `actions[]<move_to_next_iteration>.type` | string | yes | Requires the iterations feature. Moves the card to the next planned iteration after its current manually added iteration by list order. Iteration actions run asynchronously after the other actions of the rule x-documentation-constraints: move_to_next_iteration |
+| `actions[]<move_to_next_iteration>.created` | string | no |  Created timestamp .ISO 8601 format |
+| `actions[]<move_to_next_iteration>.data` | object | yes | Empty object |
 | `conditions.clause` | string | no |  Values: ['and', 'or'] |
 | `conditions.conditions` | array | no | — |
 | `conditions<tag>` | object | no | Checks for card tags |
@@ -13177,6 +13506,12 @@ workflows
 | `conditions<size>.data.size` | string\|number | yes | Size value (in case comparator is "has_value") |
 | `conditions<size>.data.comparator` | string | yes | Includes allowed comparator for each type |
 | `conditions<size>.data.comparisonVariant` | string | no | Comparison variant for specific comparators.<br>Required only for specific comparators |
+| `conditions<iteration>` | object | no | Checks whether the card is in an iteration of the rule's space (requires the iterations feature) |
+| `conditions<iteration>.type` | string | yes |  x-documentation-constraints: iteration |
+| `conditions<iteration>.created` | string | no |  Created timestamp .ISO 8601 format |
+| `conditions<iteration>.operator` | string | yes |  eq - is Values: ['eq'] x-documentation-constraints: ['eq'] |
+| `conditions<iteration>.data` | object | yes | Data  needed for this type |
+| `conditions<iteration>.data.state` | string | yes | "any" - card is in any iteration,<br> "active" - in an active iteration,<br> "planned" - in a planned iteration,<br> "none" - in no iteration Values: ['any', 'active', 'planned', 'none'] x-documentation-constraints: ['any', 'active', 'planned', 'none'] |
 
 **Examples**
 
@@ -15443,7 +15778,7 @@ user-roles
 |---|---|---|---|---|---|
 | `name` | `string` | yes | — | — | Group name |
 | `permissions` | `integer` | no | — | — | Group permissions |
-| `named_permissions` | `object` | no | — | — | Named company permissions: partial name-to-boolean map. Send separately from the numeric permissions mask. |
+| `named_permissions` | `object` | no | — | — | Partial company permission map, including mcpConnections. Send separately from the numeric permissions mask. |
 | `add_to_cards_and_spaces_enabled` | `boolean` | no | — | — | Should add cards and spaces |
 
 **Examples**
@@ -15562,9 +15897,9 @@ user-roles
 | Argument | Type | Required | Enum | Constraints | Description |
 |---|---|---|---|---|---|
 | `query` | `string` | no | — | — | Search query |
-| `limit` | `integer` | no | — | — | Max results to return |
-| `offset` | `integer` | no | — | — | Offset for pagination |
-| `with_tree_entities` | `boolean` | no | — | — | Add tree entities for each group |
+| `limit` | `integer` | no | — | minimum=1, maximum=100 | Max results to return |
+| `offset` | `integer` | no | — | minimum=0 | Offset for pagination |
+| `with_tree_entities` | `boolean` | no | — | — | Legacy option. Use group-entities list-all for current servers. |
 | `with_users_count` | `boolean` | no | — | — | Add users count for each group |
 | `with_sync_group_attribute` | `boolean` | no | — | — | Add sync attribute for each group |
 | `condition` | `string` | no | — | — | 1 - active, 2 - inactive |
@@ -15608,7 +15943,7 @@ user-roles
 | `group_uid` | `string` | yes | — | — | Group UID |
 | `name` | `string` | no | — | — | New group name |
 | `permissions` | `integer` | no | — | — | Group permissions(bit mask) |
-| `named_permissions` | `object` | no | — | — | Named company permissions: partial name-to-boolean map. Send separately from the numeric permissions mask. |
+| `named_permissions` | `object` | no | — | — | Partial company permission map, including mcpConnections. Send separately from the numeric permissions mask. |
 | `add_to_cards_and_spaces_enabled` | `boolean` | no | — | — | Ability to add all users of the group to cards, placed in group spaces. Ability to filter logs by group in «Timesheets» |
 
 **Examples**
@@ -15650,6 +15985,8 @@ user-roles
 
 | Argument | Type | Required | Enum | Constraints | Description |
 |---|---|---|---|---|---|
+| `external_status` | `string` | no | — | — | Filter company members by external membership status. |
+| `external_members_status` | `boolean` | no | — | — | Return the external member count and default group status. |
 | `for_members_section` | `boolean` | no | — | — | Use the administrative Members section response shape (default true). |
 | `query` | `string` | no | — | — | Search by email or full name. |
 | `limit` | `integer` | no | — | minimum=1, maximum=100 | Maximum number of users to return (default 100). |
@@ -15707,6 +16044,7 @@ user-roles
 
 | Argument | Type | Required | Enum | Constraints | Description |
 |---|---|---|---|---|---|
+| `external_status` | `string` | no | — | — | Filter company members by external membership status. |
 | `for_members_section` | `boolean` | no | — | — | Use the administrative Members response shape (default true). |
 | `query` | `string` | no | — | — | Search by email or full name. |
 | `page_size` | `integer` | no | — | minimum=1, maximum=100 | Users per request (1..100, default 100). |
@@ -15801,7 +16139,7 @@ user-roles
 | `full_name` | `string` | no | — | — | Full name |
 | `email` | `string` | no | — | — | Email |
 | `permissions` | `integer` | no | — | minimum=0 | Direct company permissions bit mask; excludes named-only permissions. |
-| `named_permissions` | `object` | no | — | — | Named company permissions: partial name-to-boolean map. Send separately from the numeric permissions mask. |
+| `named_permissions` | `object` | no | — | — | Partial company permission map, including mcpConnections. Send separately from the numeric permissions mask. |
 | `payload` | `object` | no | — | — | Extra JSON body fields from the Kaiten API docs. |
 | `apps_permissions` | `integer` | no | — | — | User access.<br> 0 - no access,<br> 1 - full access to Kaiten, access to service desk denied.<br> 2 - guest access to Kaiten, access to service desk denied.<br> 4 - access only to service desk.<br> 5 - full access to Kaiten and service desk.<br> 6 - guest access to Kaiten, access to service desk |
 | `temporarily_inactive` | `boolean` | no | — | — | Temporarily inactive: user is still in company, but can't sign in and doesn't need a license |
@@ -16471,8 +16809,9 @@ user-roles
 | Argument | Type | Required | Enum | Constraints | Description |
 |---|---|---|---|---|---|
 | `space_id` | `integer` | yes | — | — | Space ID |
-| `limit` | `integer` | no | — | minimum=1, maximum=100 | Max results (default 50, max 100) |
-| `offset` | `integer` | no | — | minimum=0 | Pagination offset |
+| `limit` | `integer` | no | — | minimum=1, maximum=500 | Max results (default 50, max 500). |
+| `offset` | `integer` | no | — | minimum=0 | Legacy offset. Use last_user_id for the next page. |
+| `last_user_id` | `integer` | no | — | minimum=1 | Highest user ID from the previous page. |
 | `compact` | `boolean` | no | — | — | Return compact response without heavy fields. |
 | `include_inherited_access` | `boolean` | no | — | — | The result includes users with inherited access |
 | `inactive` | `boolean` | no | — | — | The result includes only inactive in company members |
@@ -16488,7 +16827,7 @@ user-roles
 - Refresh hint: No disk cache is read by default for this command.
 - Off hint: Use --cache-mode off only for cache debugging, privacy-sensitive reads, or high-churn polling.
 - Readwrite hint: Use --cache-mode readwrite with an explicit --cache-ttl-seconds value when a fixed TTL is required.
-- This direct command returns one page; increase offset to read subsequent pages.
+- This direct command returns one page. Pass the highest user ID on that page as last_user_id.
 - Access management reference: https://github.com/ViktorOgnev/kaiten-cli/blob/master/docs/ACCESS_MANAGEMENT.md; agent skill: skills/kaiten-cli-access-management/SKILL.md.
 - Removing a direct assignment does not revoke access inherited from ancestors, groups, or everyone access.
 
@@ -17354,9 +17693,12 @@ space-activity-all
 | `created_after` | `string` | no | — | — | Filter activities after this datetime |
 | `created_before` | `string` | no | — | — | Filter activities before this datetime |
 | `author_id` | `integer` | no | — | — | Filter by author user ID |
+| `card_id` | `integer` | no | — | — | Filter by card ID. |
 | `cursor_created` | `string` | no | — | — | Cursor datetime |
 | `cursor_id` | `integer` | no | — | — | Cursor ID |
-| `limit` | `integer` | no | — | — | Max results |
+| `limit` | `integer` | no | — | minimum=1, maximum=100 | Max results |
+| `cursor` | `string` | no | — | minLength=1 | Opaque cursor from next_cursor. |
+| `page_info` | `boolean` | no | — | — | Return items and the next cursor in a page object. |
 | `offset` | `integer` | no | — | — | Pagination offset |
 | `compact` | `boolean` | no | — | — | Strip heavy fields |
 | `fields` | `string` | no | — | — | Comma-separated field names to keep |
@@ -17608,7 +17950,7 @@ space-activity-all
 - Refresh hint: Use --cache-mode refresh once when the same heavy window must be rebuilt from Kaiten API; do not put refresh inside a loop.
 - Off hint: Use --cache-mode off only for cache debugging, privacy-sensitive reads, or high-churn polling.
 - Readwrite hint: Use --cache-mode readwrite with an explicit --cache-ttl-seconds value when a fixed TTL is required.
-- Use this aggregated path for report windows instead of building manual offset loops around space-activity.get.
+- Use this aggregated path for report windows instead of paging through space-activity.get manually.
 
 ### `space-activity.get`
 
@@ -17638,7 +17980,9 @@ space-activity-all
 | `created_after` | `string` | no | — | — | Filter activities after this datetime |
 | `created_before` | `string` | no | — | — | Filter activities before this datetime |
 | `author_id` | `integer` | no | — | — | Filter by author user ID |
-| `limit` | `integer` | no | — | — | Max results |
+| `limit` | `integer` | no | — | minimum=1, maximum=100 | Max results |
+| `cursor` | `string` | no | — | minLength=1 | Opaque cursor from next_cursor. |
+| `page_info` | `boolean` | no | — | — | Return items and the next cursor in a page object. |
 | `offset` | `integer` | no | — | — | Pagination offset |
 | `compact` | `boolean` | no | — | — | Strip heavy fields |
 | `fields` | `string` | no | — | — | Comma-separated field names to keep |
@@ -17656,7 +18000,7 @@ space-activity-all
 - Off hint: Use --cache-mode off only for cache debugging, privacy-sensitive reads, or high-churn polling.
 - Readwrite hint: Use --cache-mode readwrite with an explicit --cache-ttl-seconds value when a fixed TTL is required.
 - This low-level endpoint is useful for targeted page reads, but report workflows usually want the bounded bulk path.
-- Prefer space-activity-all.get over manual offset loops when collecting a full investigation window.
+- Prefer space-activity-all.get when collecting a full investigation window.
 
 <a id="module-service-desk"></a>
 ## Service Desk (`service_desk`) — 47 commands

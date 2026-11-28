@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from kaiten_cli.models import ExampleSpec, OperationSpec, ResponsePolicy, RuntimeBehavior
 from kaiten_cli.registry.base import make_tool
+from kaiten_cli.runtime.public_validation import validate_planned_relation_update
 from kaiten_cli.runtime.behaviors import (
     card_child_add_request,
     card_parent_add_request,
@@ -11,6 +12,17 @@ from kaiten_cli.runtime.behaviors import (
     planned_relation_add_request,
     validate_card_id_batch,
 )
+
+
+RELATION_TYPE = {
+    "type": "string",
+    "enum": ["end-start", "start-start", "end-end", "start-end"],
+    "description": "Relation type linking predecessor and successor dates.",
+}
+BROKEN_API = {
+    "type": "boolean",
+    "description": "Use user UUIDs instead of numeric IDs for user custom properties.",
+}
 
 
 TOOLS = (
@@ -21,6 +33,7 @@ TOOLS = (
         input_schema={
             "type": "object",
             "properties": {
+                "broken_api": BROKEN_API,
                 "card_id": {"type": "integer", "description": "ID of the parent card."},
                 "limit": {
                     "type": "integer",
@@ -40,7 +53,7 @@ TOOLS = (
             method="GET",
             path_template="/cards/{card_id}/children",
             path_fields=("card_id",),
-            query_fields=("limit", "offset"),
+            query_fields=("limit", "offset", "broken_api"),
         ),
         response_policy=ResponsePolicy(default_limit=50, result_kind="list"),
         examples=(
@@ -281,11 +294,7 @@ TOOLS = (
                     "type": "integer",
                     "description": "ID of the target (successor) card.",
                 },
-                "type": {
-                    "type": "string",
-                    "enum": ["end-start"],
-                    "description": "Relation type. Defaults to 'end-start'.",
-                },
+                "type": {**RELATION_TYPE, "default": "end-start"},
             },
             "required": ["card_id", "target_card_id"],
         },
@@ -306,7 +315,7 @@ TOOLS = (
     make_tool(
         canonical_name="planned-relations.update",
         mcp_alias="kaiten_update_planned_relation",
-        description="Update the lag/lead gap of a planned relation between two cards.",
+        description="Update the type or gap of a planned relation between two cards.",
         input_schema={
             "type": "object",
             "properties": {
@@ -318,8 +327,11 @@ TOOLS = (
                     "type": "integer",
                     "description": "ID of the target (successor) card.",
                 },
+                "type": RELATION_TYPE,
                 "gap": {
                     "type": ["integer", "null"],
+                    "minimum": -1000,
+                    "maximum": 1000,
                     "description": "Distance between cards (-1000..1000). Positive = lag, negative = lead. null to clear.",
                 },
                 "gap_type": {
@@ -328,14 +340,15 @@ TOOLS = (
                     "description": "Unit of the gap: 'hours', 'days', or null to clear.",
                 },
             },
-            "required": ["card_id", "target_card_id", "gap", "gap_type"],
+            "required": ["card_id", "target_card_id"],
         },
         operation=OperationSpec(
             method="PATCH",
             path_template="/cards/{card_id}/planned-relation/{target_card_id}",
             path_fields=("card_id", "target_card_id"),
-            body_fields=("gap", "gap_type"),
+            body_fields=("type", "gap", "gap_type"),
         ),
+        runtime_behavior=RuntimeBehavior(payload_validator=validate_planned_relation_update),
         examples=(
             ExampleSpec(
                 command="kaiten --json planned-relations update --card-id 10 --target-card-id 11 --gap 2 --gap-type days",

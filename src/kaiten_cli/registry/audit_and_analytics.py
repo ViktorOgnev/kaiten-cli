@@ -10,7 +10,18 @@ from kaiten_cli.runtime.behaviors import (
     saved_filter_title_request,
     validate_history_batch_get,
 )
+from kaiten_cli.runtime.support.audit import execute_activity_page, validate_activity_page
 from kaiten_cli.runtime.transforms import DEFAULT_LIMIT
+
+
+CURSOR = {"type": "string", "minLength": 1, "description": "Opaque cursor from next_cursor."}
+PAGE_INFO = {"type": "boolean", "description": "Return items and the next cursor in a page object."}
+ACTIVITY_LIMIT = {"type": "integer", "minimum": 1, "maximum": 100, "description": "Max results"}
+ACTIVITY_PAGE = RuntimeBehavior(
+    payload_validator=validate_activity_page,
+    custom_executor=execute_activity_page,
+    apply_common_transforms=False,
+)
 
 
 TOOLS = (
@@ -116,7 +127,9 @@ TOOLS = (
                     "description": "Filter activities before this datetime",
                 },
                 "author_id": {"type": "integer", "description": "Filter by author user ID"},
-                "limit": {"type": "integer", "description": "Max results"},
+                "limit": ACTIVITY_LIMIT,
+                "cursor": CURSOR,
+                "page_info": PAGE_INFO,
                 "offset": {"type": "integer", "description": "Pagination offset"},
                 "compact": {"type": "boolean", "description": "Strip heavy fields"},
                 "fields": {"type": "string", "description": "Comma-separated field names to keep"},
@@ -133,6 +146,7 @@ TOOLS = (
                 "created_before",
                 "author_id",
                 "limit",
+                "cursor",
                 "offset",
             ),
         ),
@@ -142,6 +156,7 @@ TOOLS = (
             default_limit=DEFAULT_LIMIT,
             result_kind="list",
         ),
+        runtime_behavior=ACTIVITY_PAGE,
         examples=(
             ExampleSpec(
                 command="kaiten --json space-activity get --space-id 1 --limit 10",
@@ -150,7 +165,7 @@ TOOLS = (
         ),
         usage_notes=(
             "This low-level endpoint is useful for targeted page reads, but report workflows usually want the bounded bulk path.",
-            "Prefer space-activity-all.get over manual offset loops when collecting a full investigation window.",
+            "Prefer space-activity-all.get when collecting a full investigation window.",
         ),
         bulk_alternative="space-activity-all.get",
     ),
@@ -171,9 +186,12 @@ TOOLS = (
                     "description": "Filter activities before this datetime",
                 },
                 "author_id": {"type": "integer", "description": "Filter by author user ID"},
+                "card_id": {"type": "integer", "description": "Filter by card ID."},
                 "cursor_created": {"type": "string", "description": "Cursor datetime"},
                 "cursor_id": {"type": "integer", "description": "Cursor ID"},
-                "limit": {"type": "integer", "description": "Max results"},
+                "limit": ACTIVITY_LIMIT,
+                "cursor": CURSOR,
+                "page_info": PAGE_INFO,
                 "offset": {"type": "integer", "description": "Pagination offset"},
                 "compact": {"type": "boolean", "description": "Strip heavy fields"},
                 "fields": {"type": "string", "description": "Comma-separated field names to keep"},
@@ -187,9 +205,11 @@ TOOLS = (
                 "created_after",
                 "created_before",
                 "author_id",
+                "card_id",
                 "cursor_created",
                 "cursor_id",
                 "limit",
+                "cursor",
                 "offset",
             ),
         ),
@@ -200,6 +220,7 @@ TOOLS = (
             result_kind="list",
             heavy=True,
         ),
+        runtime_behavior=ACTIVITY_PAGE,
         examples=(
             ExampleSpec(
                 command="kaiten --json company-activity get --limit 10",
@@ -328,7 +349,7 @@ TOOLS = (
             ),
         ),
         usage_notes=(
-            "Use this aggregated path for report windows instead of building manual offset loops around space-activity.get.",
+            "Use this aggregated path for report windows instead of paging through space-activity.get manually.",
         ),
     ),
     make_tool(

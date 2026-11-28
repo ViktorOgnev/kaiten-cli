@@ -34,6 +34,7 @@ def _card_query_params(args: dict[str, Any]) -> dict[str, Any]:
         "exclude_lane_ids",
         "exclude_column_ids",
         "exclude_card_ids",
+        "project_ids",
         "organization_ids",
         "organizations_ids",
         "type_ids",
