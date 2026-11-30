@@ -12,20 +12,35 @@ TOOLS = (
     make_tool(
         canonical_name="blockers.list",
         mcp_alias="kaiten_list_card_blockers",
-        description="List all blockers on a card.",
+        description="List blockers on a card.",
         input_schema={
             "type": "object",
             "properties": {
+                "broken_api": {
+                    "type": "boolean",
+                    "description": "Use user UUIDs instead of numeric IDs for user custom properties.",
+                },
+                "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "description": "Max results",
+                },
+                "offset": {"type": "integer", "minimum": 0, "description": "Pagination offset"},
                 "card_id": {
                     "type": "integer",
                     "description": "ID of the card whose blockers to list.",
-                }
+                },
             },
             "required": ["card_id"],
         },
         operation=OperationSpec(
-            method="GET", path_template="/cards/{card_id}/blockers", path_fields=("card_id",)
+            method="GET",
+            path_template="/cards/{card_id}/blockers",
+            path_fields=("card_id",),
+            query_fields=("limit", "offset", "broken_api"),
         ),
+        response_policy=ResponsePolicy(default_limit=100, result_kind="list"),
         examples=(
             ExampleSpec(
                 command="kaiten --json blockers list --card-id 10",
@@ -307,9 +322,22 @@ TOOLS = (
         canonical_name="current-user-blockers.list",
         mcp_alias="kaiten_list_current_user_blockers",
         description="List blocker cards assigned to the current user.",
-        input_schema={"type": "object", "properties": {}},
-        operation=OperationSpec(method="GET", path_template="/users/current/blockers"),
-        response_policy=ResponsePolicy(result_kind="list"),
+        input_schema={
+            "type": "object",
+            "properties": {
+                "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "description": "Max results",
+                },
+                "offset": {"type": "integer", "minimum": 0, "description": "Pagination offset"},
+            },
+        },
+        operation=OperationSpec(
+            method="GET", path_template="/users/current/blockers", query_fields=("limit", "offset")
+        ),
+        response_policy=ResponsePolicy(default_limit=100, result_kind="list"),
         examples=(
             ExampleSpec(
                 command="kaiten --json current-user-blockers list",

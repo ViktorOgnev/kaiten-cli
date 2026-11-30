@@ -25,6 +25,7 @@ from kaiten_cli.runtime.support.documents import prepare_document_body, validate
 from kaiten_cli.runtime.support.pagination import (
     API_MAX_PAGE_SIZE,
     DEFAULT_COLLECTION_MAX_PAGES,
+    fetch_all_offset_pages,
 )
 from kaiten_cli.runtime.support.projects import fetch_project_cards
 from kaiten_cli.runtime.support.relations import fetch_card_children_batch, fetch_comments_batch
@@ -220,8 +221,12 @@ def company_members_section_request(
     tool, payload: dict[str, Any], path: str, query: Query, body: Body
 ) -> tuple[str, Query, Body]:
     shaped_query = dict(query or {})
-    shaped_query.setdefault("for_members_section", True)
-    shaped_query.setdefault("offset", 0)
+    if payload.get("external_members_status"):
+        if "limit" not in payload:
+            shaped_query.pop("limit", None)
+    else:
+        shaped_query.setdefault("for_members_section", True)
+        shaped_query.setdefault("offset", 0)
     return path, shaped_query, body
 
 
@@ -257,6 +262,18 @@ def encode_object_query_request(
         if isinstance(value, dict):
             shaped_query[key] = json.dumps(value, ensure_ascii=False)
     return path, shaped_query or None, body
+
+
+def directory_record_filters_request(tool, payload, path, query, body):
+    path, query, body = encode_object_query_request(tool, payload, path, query, body)
+    if query is None or not isinstance(query.get("filters"), list):
+        return path, query, body
+    filters = query.pop("filters")
+    for index, clause in enumerate(filters):
+        for field, value in clause.items():
+            if value is not None:
+                query[f"filters[{index}][{field}]"] = value
+    return path, query or None, body
 
 
 def reject_custom_property_include_values(tool, payload: dict[str, Any]) -> None:
@@ -313,9 +330,9 @@ async def execute_blockers_get(
 ) -> Any:
     if reporter:
         reporter(tr("execution: custom read by filtering the blockers list"))
-    blockers = await client.get(path, params=query, timeout=timeout)
-    if not isinstance(blockers, list):
-        return blockers
+    blockers = await fetch_all_offset_pages(
+        client, path, params=query, timeout=timeout, reporter=reporter
+    )
     blocker_id = payload["blocker_id"]
     return next(
         (item for item in blockers if isinstance(item, dict) and item.get("id") == blocker_id),
@@ -768,7 +785,7 @@ async def execute_space_activity_all(
 ) -> Any:
     if reporter:
         reporter(tr("execution: aggregated bounded pagination over /spaces/{space_id}/activity"))
-    return await fetch_all_space_activity(client, payload, timeout=timeout)
+    return await fetch_all_space_activity(client, payload, timeout=timeout, reporter=reporter)
 
 
 async def execute_space_topology_get(

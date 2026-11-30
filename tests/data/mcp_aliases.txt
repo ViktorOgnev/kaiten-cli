@@ -350,6 +350,7 @@ kaiten_remove_group_admin
 kaiten_remove_group_entity
 kaiten_remove_group_user
 kaiten_remove_iteration_card
+kaiten_remove_iteration_cards
 kaiten_remove_planned_relation
 kaiten_remove_project_card
 kaiten_remove_sd_org_user

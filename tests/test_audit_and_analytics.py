@@ -90,7 +90,7 @@ async def test_execute_space_activity_all_paginates_and_compacts_by_default(monk
     monkeypatch.setenv("KAITEN_TOKEN", "test-token")
     first = respx.get(
         "https://sandbox.kaiten.ru/api/latest/spaces/1/activity",
-        params={"limit": "2", "offset": "0"},
+        params__eq={"limit": "2"},
     ).mock(
         return_value=Response(
             200, json=[{"id": 1, "actor": {"id": 10}}, {"id": 2, "actor": {"id": 11}}]

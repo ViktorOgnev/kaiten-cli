@@ -408,8 +408,11 @@ def differences(documented, cli, path):
     extra_required = set(cli.get("required", [])) - set(documented.get("required", []))
     if extra_required and not documented.get("anyOf") and not documented.get("oneOf"):
         result.append({"field": path, "issue": "required", "extra": sorted(extra_required)})
+    additional = cli.get("additionalProperties")
     for name, definition in schema_fields(documented).items():
         child = cli.get("properties", {}).get(name)
+        if child is None and isinstance(additional, dict):
+            child = additional
         if child is None:
             result.append(
                 {

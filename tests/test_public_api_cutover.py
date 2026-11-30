@@ -13,10 +13,12 @@ from kaiten_cli.runtime.input import merge_inputs
 ALL_CUTOVER_LISTS = (
     ("spaces.list", {}, 50),
     ("automations.list", {"space_id": 1}, 50),
-    ("space-users.list", {"space_id": 1}, 50),
     ("group-users.list", {"group_uid": "group-1"}, 50),
     ("card-allowed-users.list", {"card_id": 1}, 50),
     ("comments.list", {"card_id": 1}, 50),
+    ("blockers.list", {"card_id": 1}, 100),
+    ("current-user-blockers.list", {}, 100),
+    ("space-template-checklists.list", {"space_uid": "space-1"}, 100),
     ("card-children.list", {"card_id": 1}, 50),
     ("card-parents.list", {"card_id": 1}, 50),
     ("time-logs.list", {"card_id": 1}, 50),

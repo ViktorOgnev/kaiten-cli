@@ -219,8 +219,8 @@ def test_discovery_commands_json_output_stays_machine_readable(runner):
 def test_registry_examples_keep_root_json_before_the_command(runner):
     examples = [example.command for tool in iter_tools() for example in tool.examples]
 
-    assert len(examples) == 490
-    assert sum("--json" in shlex.split(command) for command in examples) == 476
+    assert len(examples) == 491
+    assert sum("--json" in shlex.split(command) for command in examples) == 477
     for command in examples:
         tokens = shlex.split(command)
         if "--json" in tokens:
@@ -326,6 +326,7 @@ def test_validation_details_for_unsupported_shaping(capsys):
     bulk_payload = json.loads(capsys.readouterr().out)
     assert bulk_payload["error"]["details"]["bulk_alternative"] == ("card-children.batch-list")
     assert bulk_payload["error"]["details"]["supported_options"] == [
+        "--broken-api",
         "--card-id",
         "--limit",
         "--offset",

@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from kaiten_cli.models import ExampleSpec, OperationSpec, ResponsePolicy
+from kaiten_cli.models import ExampleSpec, OperationSpec, ResponsePolicy, RuntimeBehavior
 from kaiten_cli.registry.base import make_tool
+from kaiten_cli.runtime.public_validation import validate_iteration_cards
 
 
 ITERATIONS_BETA_NOTE = (
@@ -13,6 +14,17 @@ ITERATION_TRANSITION_NOTE = (
     "Statuses move forward only: planned -> active -> closed; activation requires start/finish "
     "dates and invalid transitions are rejected by Kaiten."
 )
+
+
+CARD_UIDS = {
+    "type": "array",
+    "items": {"type": "string", "format": "uuid"},
+    "minItems": 1,
+    "maxItems": 500,
+    "uniqueItems": True,
+    "description": "JSON array of 1 to 500 unique card UUIDs.",
+}
+ITERATION_BATCH_NOTE = "Kaiten checks restrictions before writing. Later execution errors can leave earlier batches applied."
 
 
 def _shaping_properties() -> dict[str, dict]:
@@ -303,22 +315,25 @@ TOOLS = (
     make_tool(
         canonical_name="iteration-cards.add",
         mcp_alias="kaiten_add_iteration_card",
-        description="Add an active card from the space primary boards to an iteration.",
+        description="Add active cards from the space primary boards to an iteration.",
         input_schema={
             "type": "object",
             "properties": {
                 "space_uid": {"type": "string", "description": "Space UUID."},
                 "iteration_id": {"type": "string", "description": "Iteration UUID."},
                 "card_uid": {"type": "string", "description": "Card UUID."},
+                "card_uids": CARD_UIDS,
             },
-            "required": ["space_uid", "iteration_id", "card_uid"],
+            "required": ["space_uid", "iteration_id"],
+            "oneOf": [{"required": ["card_uid"]}, {"required": ["card_uids"]}],
         },
         operation=OperationSpec(
             method="POST",
             path_template="/spaces/{space_uid}/iterations/{iteration_id}/cards",
             path_fields=("space_uid", "iteration_id"),
-            body_fields=("card_uid",),
+            body_fields=("card_uid", "card_uids"),
         ),
+        runtime_behavior=RuntimeBehavior(payload_validator=validate_iteration_cards),
         examples=(
             ExampleSpec(
                 command="kaiten --json iteration-cards add --space-uid <space_uuid> --iteration-id <iteration_uuid> --card-uid <card_uuid>",
@@ -327,6 +342,7 @@ TOOLS = (
         ),
         usage_notes=(
             ITERATIONS_BETA_NOTE,
+            ITERATION_BATCH_NOTE,
             "Only active cards on a primary board of the same space can be added.",
         ),
     ),
@@ -355,6 +371,34 @@ TOOLS = (
             ),
         ),
         usage_notes=(ITERATIONS_BETA_NOTE, "Cards cannot be removed from a closed iteration."),
+    ),
+    make_tool(
+        canonical_name="iteration-cards.remove-batch",
+        mcp_alias="kaiten_remove_iteration_cards",
+        description="Remove manually added cards from a non-closed iteration in one request.",
+        input_schema={
+            "type": "object",
+            "properties": {
+                "space_uid": {"type": "string", "description": "Space UUID."},
+                "iteration_id": {"type": "string", "description": "Iteration UUID."},
+                "card_uids": CARD_UIDS,
+            },
+            "required": ["space_uid", "iteration_id", "card_uids"],
+        },
+        operation=OperationSpec(
+            method="DELETE",
+            path_template="/spaces/{space_uid}/iterations/{iteration_id}/cards",
+            path_fields=("space_uid", "iteration_id"),
+            body_fields=("card_uids",),
+        ),
+        runtime_behavior=RuntimeBehavior(payload_validator=validate_iteration_cards),
+        examples=(
+            ExampleSpec(
+                command="""kaiten --json iteration-cards remove-batch --space-uid <space_uuid> --iteration-id <iteration_uuid> --card-uids '["0de930e7-7a0c-4300-94c7-076a0e7cfa92"]'""",
+                description="Remove manually added cards from an open iteration.",
+            ),
+        ),
+        usage_notes=(ITERATIONS_BETA_NOTE, ITERATION_BATCH_NOTE),
     ),
     make_tool(
         canonical_name="card-iterations-history.list",

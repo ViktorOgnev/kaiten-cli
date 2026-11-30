@@ -18,7 +18,10 @@ from kaiten_cli.runtime.behaviors import (
 )
 from kaiten_cli.runtime.support.files import execute_file_upload
 from kaiten_cli.runtime.support.markdown_export import execute_document_get
-from kaiten_cli.runtime.support.documents import validate_document_update
+from kaiten_cli.runtime.support.documents import (
+    validate_document_schema_id,
+    validate_document_update,
+)
 from kaiten_cli.runtime.support.document_sync import execute_document_update
 
 
@@ -254,6 +257,11 @@ TOOLS = (
                     "description": "Markdown content converted to ProseMirror.",
                 },
                 "data": {"type": "object", "description": "Raw ProseMirror JSON."},
+                "schema_version": {
+                    "type": "string",
+                    "pattern": "^v[1-9][0-9]*$",
+                    "description": "Explicit ProseMirror schema version for the full API data payload.",
+                },
                 "parent_entity_uid": {
                     "type": ["string", "null"],
                     "description": "New parent group UID",
@@ -396,6 +404,7 @@ TOOLS = (
                 "title",
                 "text",
                 "data",
+                "schema_version",
                 "parent_entity_uid",
                 "sort_order",
                 "key",
@@ -530,7 +539,10 @@ TOOLS = (
         input_schema={
             "type": "object",
             "properties": {
-                "schema_id": {"type": "integer", "description": "Document schema ID."},
+                "schema_id": {
+                    "type": ["integer", "string"],
+                    "description": "Document schema version, such as v28 or latest.",
+                },
                 "format": {"description": "Response format. Default: draft-06.", "type": "string"},
             },
             "required": ["schema_id"],
@@ -541,9 +553,10 @@ TOOLS = (
             path_fields=("schema_id",),
             query_fields=("format",),
         ),
+        runtime_behavior=RuntimeBehavior(payload_validator=validate_document_schema_id),
         examples=(
             ExampleSpec(
-                command="kaiten --json document-schemas get --schema-id 1",
+                command="kaiten --json document-schemas get --schema-id latest",
                 description="Get a document data schema.",
             ),
         ),

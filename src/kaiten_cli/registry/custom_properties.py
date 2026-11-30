@@ -161,8 +161,14 @@ TOOLS = (
                         "phone",
                         "user",
                         "attachment",
+                        "directory",
                     ],
                     "description": "Property type",
+                },
+                "directory_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Existing directory UUID for a directory property.",
                 },
                 "show_on_facade": {
                     "type": "boolean",
@@ -419,6 +425,7 @@ TOOLS = (
             body_fields=(
                 "name",
                 "type",
+                "directory_id",
                 "show_on_facade",
                 "multi_select",
                 "colorful",

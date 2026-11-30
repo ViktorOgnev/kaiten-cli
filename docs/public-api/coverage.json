@@ -5,6 +5,22 @@
     "status": "reference_only"
   },
   {
+    "url": "https://developers.kaiten.ru/activity/list-company-activity",
+    "kind": "http",
+    "tool": "company-activity.get",
+    "status": "covered",
+    "issues": [],
+    "decisions": []
+  },
+  {
+    "url": "https://developers.kaiten.ru/activity/list-space-activity",
+    "kind": "http",
+    "tool": "space-activity.get",
+    "status": "covered",
+    "issues": [],
+    "decisions": []
+  },
+  {
     "url": "https://developers.kaiten.ru/addons",
     "kind": "reference",
     "status": "reference_only"
@@ -652,6 +668,30 @@
     "decisions": []
   },
   {
+    "url": "https://developers.kaiten.ru/card-planned-relations/add-planned-relation",
+    "kind": "http",
+    "tool": "planned-relations.add",
+    "status": "covered",
+    "issues": [],
+    "decisions": []
+  },
+  {
+    "url": "https://developers.kaiten.ru/card-planned-relations/remove-planned-relation",
+    "kind": "http",
+    "tool": "planned-relations.remove",
+    "status": "covered",
+    "issues": [],
+    "decisions": []
+  },
+  {
+    "url": "https://developers.kaiten.ru/card-planned-relations/update-planned-relation",
+    "kind": "http",
+    "tool": "planned-relations.update",
+    "status": "covered",
+    "issues": [],
+    "decisions": []
+  },
+  {
     "url": "https://developers.kaiten.ru/card-service-desk-external-recipients/add-new-recipient",
     "kind": "http",
     "tool": "card-service-desk-external-recipients.add",
@@ -955,6 +995,11 @@
         "reason": "The same page announces removal of months_to_hide_cards; use card_hide_after_days. No month-to-day conversion."
       }
     ]
+  },
+  {
+    "url": "https://developers.kaiten.ru/company-permissions",
+    "kind": "reference",
+    "status": "reference_only"
   },
   {
     "url": "https://developers.kaiten.ru/company-users/get-list-of-users",
@@ -1523,6 +1568,11 @@
     "status": "reference_only"
   },
   {
+    "url": "https://developers.kaiten.ru/external-webhooks/automation-cycles",
+    "kind": "reference",
+    "status": "reference_only"
+  },
+  {
     "url": "https://developers.kaiten.ru/external-webhooks/block/block:add",
     "kind": "reference",
     "status": "reference_only"
@@ -1758,7 +1808,117 @@
     "status": "reference_only"
   },
   {
-    "url": "https://developers.kaiten.ru/imports/appendix/colors",
+    "url": "https://developers.kaiten.ru/imports-v1",
+    "kind": "reference",
+    "status": "reference_only"
+  },
+  {
+    "url": "https://developers.kaiten.ru/imports-v1/appendix/colors",
+    "kind": "reference",
+    "status": "reference_only"
+  },
+  {
+    "url": "https://developers.kaiten.ru/imports-v1/entities/boards",
+    "kind": "reference",
+    "status": "reference_only"
+  },
+  {
+    "url": "https://developers.kaiten.ru/imports-v1/entities/card-timers",
+    "kind": "reference",
+    "status": "reference_only"
+  },
+  {
+    "url": "https://developers.kaiten.ru/imports-v1/entities/cards",
+    "kind": "reference",
+    "status": "reference_only"
+  },
+  {
+    "url": "https://developers.kaiten.ru/imports-v1/entities/columns",
+    "kind": "reference",
+    "status": "reference_only"
+  },
+  {
+    "url": "https://developers.kaiten.ru/imports-v1/entities/columns-mapping",
+    "kind": "reference",
+    "status": "reference_only"
+  },
+  {
+    "url": "https://developers.kaiten.ru/imports-v1/entities/comments",
+    "kind": "reference",
+    "status": "reference_only"
+  },
+  {
+    "url": "https://developers.kaiten.ru/imports-v1/entities/custom-fields",
+    "kind": "reference",
+    "status": "reference_only"
+  },
+  {
+    "url": "https://developers.kaiten.ru/imports-v1/entities/document-files",
+    "kind": "reference",
+    "status": "reference_only"
+  },
+  {
+    "url": "https://developers.kaiten.ru/imports-v1/entities/documents",
+    "kind": "reference",
+    "status": "reference_only"
+  },
+  {
+    "url": "https://developers.kaiten.ru/imports-v1/entities/files",
+    "kind": "reference",
+    "status": "reference_only"
+  },
+  {
+    "url": "https://developers.kaiten.ru/imports-v1/entities/folders",
+    "kind": "reference",
+    "status": "reference_only"
+  },
+  {
+    "url": "https://developers.kaiten.ru/imports-v1/entities/meta-data",
+    "kind": "reference",
+    "status": "reference_only"
+  },
+  {
+    "url": "https://developers.kaiten.ru/imports-v1/entities/properties-mapping",
+    "kind": "reference",
+    "status": "reference_only"
+  },
+  {
+    "url": "https://developers.kaiten.ru/imports-v1/entities/spaces",
+    "kind": "reference",
+    "status": "reference_only"
+  },
+  {
+    "url": "https://developers.kaiten.ru/imports-v1/entities/users",
+    "kind": "reference",
+    "status": "reference_only"
+  },
+  {
+    "url": "https://developers.kaiten.ru/imports-v1/examples",
+    "kind": "reference",
+    "status": "reference_only"
+  },
+  {
+    "url": "https://developers.kaiten.ru/imports/bundle-format",
+    "kind": "reference",
+    "status": "reference_only"
+  },
+  {
+    "url": "https://developers.kaiten.ru/imports/colors",
+    "kind": "reference",
+    "status": "reference_only"
+  },
+  {
+    "url": "https://developers.kaiten.ru/imports/convertinator",
+    "kind": "reference",
+    "status": "reference_only"
+  },
+  {
+    "url": "https://developers.kaiten.ru/imports/entities/activities",
+    "kind": "reference",
+    "status": "reference_only"
+  },
+  {
+    "url": "https://developers.kaiten.ru/imports/entities/attachments",
     "kind": "reference",
     "status": "reference_only"
   },
@@ -1768,7 +1928,42 @@
     "status": "reference_only"
   },
   {
-    "url": "https://developers.kaiten.ru/imports/entities/card-timers",
+    "url": "https://developers.kaiten.ru/imports/entities/card_blockers",
+    "kind": "reference",
+    "status": "reference_only"
+  },
+  {
+    "url": "https://developers.kaiten.ru/imports/entities/card_children",
+    "kind": "reference",
+    "status": "reference_only"
+  },
+  {
+    "url": "https://developers.kaiten.ru/imports/entities/card_history",
+    "kind": "reference",
+    "status": "reference_only"
+  },
+  {
+    "url": "https://developers.kaiten.ru/imports/entities/card_links",
+    "kind": "reference",
+    "status": "reference_only"
+  },
+  {
+    "url": "https://developers.kaiten.ru/imports/entities/card_members",
+    "kind": "reference",
+    "status": "reference_only"
+  },
+  {
+    "url": "https://developers.kaiten.ru/imports/entities/card_planned_relations",
+    "kind": "reference",
+    "status": "reference_only"
+  },
+  {
+    "url": "https://developers.kaiten.ru/imports/entities/card_time_logs",
+    "kind": "reference",
+    "status": "reference_only"
+  },
+  {
+    "url": "https://developers.kaiten.ru/imports/entities/card_types",
     "kind": "reference",
     "status": "reference_only"
   },
@@ -1778,12 +1973,17 @@
     "status": "reference_only"
   },
   {
-    "url": "https://developers.kaiten.ru/imports/entities/columns",
+    "url": "https://developers.kaiten.ru/imports/entities/checklist_items",
     "kind": "reference",
     "status": "reference_only"
   },
   {
-    "url": "https://developers.kaiten.ru/imports/entities/columns-mapping",
+    "url": "https://developers.kaiten.ru/imports/entities/checklists",
+    "kind": "reference",
+    "status": "reference_only"
+  },
+  {
+    "url": "https://developers.kaiten.ru/imports/entities/columns",
     "kind": "reference",
     "status": "reference_only"
   },
@@ -1793,12 +1993,22 @@
     "status": "reference_only"
   },
   {
-    "url": "https://developers.kaiten.ru/imports/entities/custom-fields",
+    "url": "https://developers.kaiten.ru/imports/entities/custom_directories",
     "kind": "reference",
     "status": "reference_only"
   },
   {
-    "url": "https://developers.kaiten.ru/imports/entities/document-files",
+    "url": "https://developers.kaiten.ru/imports/entities/custom_directory_records",
+    "kind": "reference",
+    "status": "reference_only"
+  },
+  {
+    "url": "https://developers.kaiten.ru/imports/entities/custom_properties",
+    "kind": "reference",
+    "status": "reference_only"
+  },
+  {
+    "url": "https://developers.kaiten.ru/imports/entities/document_comments",
     "kind": "reference",
     "status": "reference_only"
   },
@@ -1808,22 +2018,32 @@
     "status": "reference_only"
   },
   {
-    "url": "https://developers.kaiten.ru/imports/entities/files",
-    "kind": "reference",
-    "status": "reference_only"
-  },
-  {
     "url": "https://developers.kaiten.ru/imports/entities/folders",
     "kind": "reference",
     "status": "reference_only"
   },
   {
-    "url": "https://developers.kaiten.ru/imports/entities/meta-data",
+    "url": "https://developers.kaiten.ru/imports/entities/iteration_cards",
     "kind": "reference",
     "status": "reference_only"
   },
   {
-    "url": "https://developers.kaiten.ru/imports/entities/properties-mapping",
+    "url": "https://developers.kaiten.ru/imports/entities/iterations",
+    "kind": "reference",
+    "status": "reference_only"
+  },
+  {
+    "url": "https://developers.kaiten.ru/imports/entities/lanes",
+    "kind": "reference",
+    "status": "reference_only"
+  },
+  {
+    "url": "https://developers.kaiten.ru/imports/entities/roles",
+    "kind": "reference",
+    "status": "reference_only"
+  },
+  {
+    "url": "https://developers.kaiten.ru/imports/entities/space_boards",
     "kind": "reference",
     "status": "reference_only"
   },
@@ -1833,12 +2053,37 @@
     "status": "reference_only"
   },
   {
+    "url": "https://developers.kaiten.ru/imports/entities/tags",
+    "kind": "reference",
+    "status": "reference_only"
+  },
+  {
+    "url": "https://developers.kaiten.ru/imports/entities/tree_entity_roles",
+    "kind": "reference",
+    "status": "reference_only"
+  },
+  {
+    "url": "https://developers.kaiten.ru/imports/entities/user_groups",
+    "kind": "reference",
+    "status": "reference_only"
+  },
+  {
     "url": "https://developers.kaiten.ru/imports/entities/users",
     "kind": "reference",
     "status": "reference_only"
   },
   {
+    "url": "https://developers.kaiten.ru/imports/entity-map",
+    "kind": "reference",
+    "status": "reference_only"
+  },
+  {
     "url": "https://developers.kaiten.ru/imports/examples",
+    "kind": "reference",
+    "status": "reference_only"
+  },
+  {
+    "url": "https://developers.kaiten.ru/imports/what-you-can-import",
     "kind": "reference",
     "status": "reference_only"
   },
@@ -1886,6 +2131,14 @@
     "url": "https://developers.kaiten.ru/iterations/remove-card-from-iteration",
     "kind": "http",
     "tool": "iteration-cards.remove",
+    "status": "covered",
+    "issues": [],
+    "decisions": []
+  },
+  {
+    "url": "https://developers.kaiten.ru/iterations/remove-cards-from-iteration",
+    "kind": "http",
+    "tool": "iteration-cards.remove-batch",
     "status": "covered",
     "issues": [],
     "decisions": []
@@ -1978,6 +2231,11 @@
     "status": "covered",
     "issues": [],
     "decisions": []
+  },
+  {
+    "url": "https://developers.kaiten.ru/mcp",
+    "kind": "reference",
+    "status": "reference_only"
   },
   {
     "url": "https://developers.kaiten.ru/restricted-access-card-files/attach-file-to-card",

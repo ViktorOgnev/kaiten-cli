@@ -272,6 +272,7 @@ async def _build_snapshot(
                     "created_before": spec.get("window_end"),
                 },
                 timeout=timeout,
+                reporter=reporter,
             ),
         )
         history_result, history_stage = await _measure_stage(

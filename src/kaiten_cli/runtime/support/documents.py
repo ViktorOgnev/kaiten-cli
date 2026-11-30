@@ -10,6 +10,12 @@ from kaiten_cli.errors import MutationBlockedError, ValidationError
 from kaiten_cli.i18n import tr
 
 
+def validate_document_schema_id(tool: Any, payload: dict[str, Any]) -> None:
+    schema_id = payload["schema_id"]
+    if isinstance(schema_id, str) and not re.fullmatch(r"latest|v[1-9][0-9]*|-?[0-9]+", schema_id):
+        raise ValidationError(tr("Use latest, a version like v28, or a numeric schema ID."))
+
+
 def validate_document_update(tool: Any, payload: dict[str, Any]) -> None:
     """Keep content replacement opt-in across CLI and programmatic entrypoints."""
     if tool.canonical_name != "documents.update":
@@ -18,6 +24,18 @@ def validate_document_update(tool: Any, payload: dict[str, Any]) -> None:
     mode = payload.get("content_mode", "api")
     if mode not in {"api", "yjs"}:
         raise ValidationError(tr("Document content mode must be api or yjs."))
+    if "schema_version" in payload:
+        version = payload["schema_version"]
+        if not isinstance(version, str) or not re.fullmatch(r"v[1-9][0-9]*", version):
+            raise ValidationError(tr("Provide a schema version like v28."))
+        if (
+            mode != "api"
+            or not isinstance(payload.get("data"), dict)
+            or any(field in payload for field in ("text", "backup_version"))
+        ):
+            raise ValidationError(
+                tr("schema_version requires full data in API mode without text or backup_version.")
+            )
     if mode == "yjs":
         if payload.get("allow_unsafe_content_replace"):
             raise ValidationError(
@@ -199,7 +217,10 @@ def prepare_document_body(canonical_name: str, body: dict[str, Any]) -> dict[str
     if canonical_name == "document-groups.create":
         prepared.setdefault("sort_order", int(time.time()))
 
-    if canonical_name in {"documents.create", "documents.update"}:
+    if (
+        canonical_name in {"documents.create", "documents.update"}
+        and "schema_version" not in prepared
+    ):
         text = prepared.pop("text", None)
         raw_data = prepared.pop("data", None)
         if text:

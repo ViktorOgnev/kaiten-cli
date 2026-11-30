@@ -123,6 +123,10 @@ async def execute_tool_with_diagnostics(
     )
     enforce_mutation_policy(tool, read_only=effective_read_only)
     path, query, body = build_request(tool, payload)
+    headers = {
+        header: payload[field] for field, header in tool.operation.header_fields if field in payload
+    }
+    request_options = {"headers": headers} if headers else {}
     profile: ResolvedProfile | None = None
     context: ExecutionContext | None = None
     client: KaitenClient | None = None
@@ -192,11 +196,15 @@ async def execute_tool_with_diagnostics(
         elif method == "GET":
             result = await client.get(request_path, params=query, timeout=timeout)
         elif method == "POST":
-            result = await client.post(request_path, params=query, json=body, timeout=timeout)
+            result = await client.post(
+                request_path, params=query, json=body, timeout=timeout, **request_options
+            )
         elif method == "PUT":
             result = await client.put(request_path, params=query, json=body, timeout=timeout)
         elif method == "PATCH":
-            result = await client.patch(request_path, params=query, json=body, timeout=timeout)
+            result = await client.patch(
+                request_path, params=query, json=body, timeout=timeout, **request_options
+            )
         elif method == "DELETE":
             result = await client.delete(request_path, params=query, json=body, timeout=timeout)
         else:  # pragma: no cover - impossible with current registry
