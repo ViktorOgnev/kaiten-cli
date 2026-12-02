@@ -53,7 +53,7 @@ dev = [
     "build>=1.2",
     "twine>=6.0",
     "pip-audit>=2.9",
-    "ruff==0.15.0",
+    "ruff==0.16.10",
 ]
 
 [project.scripts]
